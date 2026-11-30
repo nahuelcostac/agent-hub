@@ -1,0 +1,51 @@
+# Example Codex configuration for a local workspace.
+model = "gpt-example"  # Keep the two spaces before this comment.
+approval_policy = 'on-request'
+notify = [ "notify-example", "--quiet" ]
+
+[projects."/Users/someone/path with spaces"]
+trust_level = "trusted"
+
+[projects.'/Users/someone/notes.v2']
+trust_level = "trusted" # Literal quoted key.
+
+[projects."/Users/someone/Research/Demo"]
+trust_level = "trusted"
+
+[projects."/Users/someone/Lab/Example"]
+trust_level = "trusted"
+
+# Registry and plugin entries are maintained by Codex.
+[marketplaces.demo]
+source = "https://example.invalid/marketplace"
+updated_at = 2026-11-30T13:30:00.123456Z
+
+[plugins."outline.demo@marketplace"]
+enabled = true
+
+[mcp_servers.a]
+command = "fake-mcp"  # Installed locally.
+args = [
+  "--stdio", # Keep array formatting.
+  "--quiet",
+]
+
+[mcp_servers.a.env]
+LOG_LEVEL = 'debug'
+
+[mcp_servers."inline.example"]
+command = "fake-inline"
+env = { REGION = "example", FLAG = 'quiet' } # Keep the inline form.
+
+[[skills.config]]
+path = "/Users/someone/.agents/skills/outline/SKILL.md"
+enabled = false
+
+# This entry applies to all skills with this name.
+[[skills.config]]
+name = "fake.review"
+enabled = false  # Re-enable when the demo is over.
+
+# Experimental setting for the demo.
+[features]
+example_flag = true

@@ -1,0 +1,13 @@
+# Example profile with a skill entry at the end.
+model = 'gpt-example'
+
+[projects."/Users/someone/path with spaces"]
+trust_level = "trusted"
+
+[mcp_servers.a]
+command = "fake-mcp"
+env = { LOG_LEVEL = "debug" }
+
+[[skills.config]]
+name = "fake.review"
+enabled = false # End of document.
