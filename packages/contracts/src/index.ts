@@ -1,4 +1,7 @@
+export * from "./api/client.js";
+export * from "./api/routes.js";
 export * from "./errors.js";
+export * from "./fixtures/index.js";
 export * from "./model/backup.js";
 export * from "./model/common.js";
 export * from "./model/harness.js";
