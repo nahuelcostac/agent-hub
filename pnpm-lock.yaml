@@ -73,12 +73,19 @@ importers:
 
   packages/adapter-claude-code:
     dependencies:
+      '@agent-hub/config-io':
+        specifier: workspace:*
+        version: link:../config-io
       '@agent-hub/contracts':
         specifier: workspace:*
         version: link:../contracts
       '@agent-hub/core':
         specifier: workspace:*
         version: link:../core
+    devDependencies:
+      '@agent-hub/testkit':
+        specifier: workspace:*
+        version: link:../testkit
 
   packages/adapter-codex:
     dependencies:

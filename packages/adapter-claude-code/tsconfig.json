@@ -8,10 +8,16 @@
   "include": ["src"],
   "references": [
     {
+      "path": "../../packages/config-io"
+    },
+    {
       "path": "../../packages/contracts"
     },
     {
       "path": "../../packages/core"
+    },
+    {
+      "path": "../../packages/testkit"
     }
   ]
 }
