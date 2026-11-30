@@ -1,0 +1,12 @@
+{
+  "name": "@agent-hub/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run --config ../../vitest.config.ts --project @agent-hub/contracts"
+  },
+  "exports": {
+    ".": "./dist/index.js"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "@agent-hub/adapter-claude-code",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run --config ../../vitest.config.ts --project @agent-hub/adapter-claude-code"
+  },
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "dependencies": {
+    "@agent-hub/contracts": "workspace:*",
+    "@agent-hub/core": "workspace:*"
+  }
+}

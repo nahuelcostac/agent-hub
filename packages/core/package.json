@@ -1,0 +1,17 @@
+{
+  "name": "@agent-hub/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run --config ../../vitest.config.ts --project @agent-hub/core"
+  },
+  "exports": {
+    ".": "./dist/index.js",
+    "./testing": "./dist/testing/index.js"
+  },
+  "dependencies": {
+    "@agent-hub/contracts": "workspace:*",
+    "@agent-hub/config-io": "workspace:*"
+  }
+}
