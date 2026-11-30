@@ -1,38 +1,13 @@
-export {};
-
-import type { Environment, PathGuard } from "./environment/index.js";
-
-export { createEnvironment, createPathGuard } from "./environment/index.js";
+// Public API of @agent-hub/core: one re-export per module.
+// Implementers add exports to their module's own index.ts — this file does not need to change.
+// The test helpers live in the "@agent-hub/core/testing" subpath and are intentionally not re-exported here.
+export * from "./adapters/index.js";
+export * from "./apply/index.js";
+export * from "./backup/index.js";
+export * from "./environment/index.js";
 export * from "./planning/index.js";
-export type { Environment, PathGuard };
-
-// Keep backup exports in a separate group so this barrel stays append-only.
-
-export { type BackupService, createBackupService } from "./backup/index.js";
-
-import {
-  type AdapterContext,
-  type AdapterRegistry,
-  createAdapterContext,
-  createAdapterRegistry,
-  type HarnessAdapter,
-  type HarnessPaths,
-} from "./adapters/index.js";
-
-export {
-  type AdapterContext,
-  type AdapterRegistry,
-  createAdapterContext,
-  createAdapterRegistry,
-  type HarnessAdapter,
-  type HarnessPaths,
-};
-
-// Apply and plan storage.
-
-export {
-  type ApplyEngine,
-  createApplyEngine,
-  createPlanStore,
-  type PlanStore,
-} from "./apply/index.js";
+export * from "./registry/index.js";
+export * from "./secrets/index.js";
+export * from "./services/index.js";
+export * from "./skills/index.js";
+export * from "./sources/index.js";

@@ -3,16 +3,25 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "bin": {
+    "agent-hub": "./dist/cli.js"
+  },
   "scripts": {
+    "build": "tsc -b",
     "test": "vitest run --config ../../vitest.config.ts --project @agent-hub/server"
   },
   "exports": {
     ".": "./dist/index.js"
   },
   "dependencies": {
+    "@agent-hub/adapter-claude-code": "workspace:*",
+    "@agent-hub/adapter-codex": "workspace:*",
     "@agent-hub/contracts": "workspace:*",
     "@agent-hub/core": "workspace:*",
-    "@agent-hub/adapter-claude-code": "workspace:*",
-    "@agent-hub/adapter-codex": "workspace:*"
+    "@hono/node-server": "^2.1.11",
+    "hono": "^4.13.23"
+  },
+  "devDependencies": {
+    "@agent-hub/testkit": "workspace:*"
   }
 }

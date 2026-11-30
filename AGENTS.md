@@ -56,7 +56,8 @@ Dependencias permitidas: `contracts ← config-io ← core ← adapter-* ← ser
 ## Ficheros compartidos (riesgo de conflicto)
 
 - `pnpm-lock.yaml`: no lo edites a mano; si hay conflicto, haz rebase sobre `main` y ejecuta `pnpm install`. **Si añades o cambias dependencias, incluye `pnpm-lock.yaml` en tu PR y verifica que `pnpm install --frozen-lockfile` funciona.**
-- Barrels (`src/index.ts`) y puntos de registro (`apps/server/src/adapters.ts`, `apps/server/src/routes/index.ts`, `apps/web/src/routes.tsx`): solo **añadir** líneas, nunca reordenar ni reformatear.
+- `packages/core/src/index.ts` ya reexporta todos los módulos (`export * from "./<módulo>/index.js"`): **no lo edites**; exporta desde el `index.ts` de tu módulo.
+- Otros barrels (`src/index.ts`) y puntos de registro (`apps/server/src/adapters.ts`, `apps/server/src/routes/index.ts`, `apps/web/src/routes.tsx`): solo **añadir** líneas, nunca reordenar ni reformatear.
 - `docs/INTERFACES.md` y `packages/contracts`: ver regla de contratos.
 
 ## Git y PRs
