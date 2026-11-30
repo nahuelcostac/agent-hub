@@ -86,6 +86,21 @@ El orquestador la clasifica (prioridad, dependencias, Backlog/Ready).
 - **Reserva para humanos**: las issues con etiqueta `reserved:human` (incluye las `good first issue`) **no** se delegan a subagentes salvo autorización explícita del responsable de producto o si siguen libres al cerrarse la ola siguiente.
 - El orquestador no delega automáticamente el backlog entero: cada ola requiere su aprobación.
 
+## 8b. Balance entre suscripciones de harnesses
+
+Los subagentes se ejecutan con las suscripciones del responsable de producto: **Claude Code**, **Codex** y **Antigravity** (`agy`). Antes de cada ola el orquestador ejecuta:
+
+```bash
+node scripts/orchestrator/quota.mjs   # cuota restante (ventana de 5 h y semanal) por harness
+```
+
+Reglas de asignación:
+1. **Claude queda reservado para orquestar y revisar** (la sesión del orquestador consume Claude). Solo implementa si las otras dos suscripciones están por debajo del 20 % restante.
+2. La implementación se reparte entre **Codex** y **Antigravity**, asignando cada issue al harness con **más cuota semanal restante**, ponderando por complejidad (L ≈ 3×M ≈ 6×S).
+3. Las issues del **camino crítico** y las de mayor riesgo técnico van al modelo más fiable disponible para código; los spikes de investigación y la documentación, al que más cuota tenga.
+4. No se lanza una issue a un harness con < 15 % en la ventana de 5 h: se espera al reinicio o se usa otro.
+5. El reparto de cada ola se anota en el panel de la issue de seguimiento (#56), con la cuota medida.
+
 ## 9. Panel de control del orquestador
 
 El orquestador mantiene actualizado un comentario fijado en la issue de seguimiento (*tracking issue*, ver PLAN.md) con:
