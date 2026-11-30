@@ -115,12 +115,12 @@ describe("createRegistry", () => {
   test("derives registry path from env.agentHubHome and returns empty data when missing", async () => {
     const env = createEnvironment({
       home: "/virtual/home",
-      env: { AGENT_HUB_HOME: "/virtual/custom-hub" },
+      env: { AGENT_HUB_HOME: "/virtual/home/custom-hub" },
     });
     const registry = createRegistry(env);
     const fs = createMemoryPlanningFs({});
 
-    expect(registry.path).toBe("/virtual/custom-hub/registry.json");
+    expect(registry.path).toBe("/virtual/home/custom-hub/registry.json");
     expect(REGISTRY_VERSION).toBe(1);
     expect(REGISTRY_FILE_MODE).toBe(0o600);
     expect(REGISTRY_DIR_MODE).toBe(0o700);

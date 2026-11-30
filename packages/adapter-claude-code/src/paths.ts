@@ -10,10 +10,7 @@ export function resolvePaths(env: Environment): HarnessPaths {
 
   // Claude Code relocates .claude.json into $CLAUDE_CONFIG_DIR/.claude.json whenever
   // CLAUDE_CONFIG_DIR is set, ignoring ~/.claude.json (verified against 2.1.332 in #18).
-  // In sandbox mode, createEnvironment() populates CLAUDE_CONFIG_DIR=<home>/.claude by
-  // default when unset, whereas standard sandbox fixtures place .claude.json at HOME.
-  const isRelocated =
-    Boolean(rawConfigDir) && (!env.sandbox || configRoot !== defaultConfigRoot);
+  const isRelocated = Boolean(rawConfigDir);
 
   const skillsDir = join(configRoot, "skills");
   const settingsFile = join(configRoot, "settings.json");
