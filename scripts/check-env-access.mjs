@@ -3,6 +3,7 @@ import { relative } from "node:path";
 import ts from "typescript";
 
 // Allow direct access in the Environment module, tests and tooling configs.
+// scripts/orchestrator/ holds operator tooling (e.g. quota.mjs) that must read the real HOME by design.
 // Skip generated output and installed dependencies.
 const ignoredDirectories = new Set([
   ".git",
@@ -25,7 +26,8 @@ function* sourceFiles(directory) {
     if (entry.isDirectory()) {
       if (
         !ignoredDirectories.has(entry.name) &&
-        localPath !== "packages/core/src/environment"
+        localPath !== "packages/core/src/environment" &&
+        localPath !== "scripts/orchestrator"
       ) {
         yield* sourceFiles(path);
       }
