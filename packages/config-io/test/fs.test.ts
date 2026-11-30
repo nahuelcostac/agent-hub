@@ -6,7 +6,12 @@ import { atomicWrite, contentHash } from "../src/index.js";
 
 vi.mock(import("node:fs/promises"), async (importOriginal) => {
   const actual = await importOriginal();
-  return { ...actual, rename: vi.fn(actual.rename) };
+  return {
+    ...actual,
+    open: vi.fn(actual.open),
+    rename: vi.fn(actual.rename),
+    unlink: vi.fn(actual.unlink),
+  };
 });
 
 let directory: string;
@@ -60,4 +65,59 @@ test("hashes strings and buffers as SHA-256 hex", () => {
     "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
   expect(contentHash("abc")).toBe(expected);
   expect(contentHash(Buffer.from("abc"))).toBe(expected);
+});
+
+test("rethrows the original error when unlink fails during cleanup", async () => {
+  const path = join(directory, "config.json");
+  const originalError = new Error("Simulated rename failure");
+  vi.mocked(fs.rename).mockRejectedValueOnce(originalError);
+  vi.mocked(fs.unlink).mockRejectedValueOnce(
+    new Error("EACCES: unlink failed"),
+  );
+
+  await expect(atomicWrite(path, "after")).rejects.toBe(originalError);
+  expect(fs.unlink).toHaveBeenCalledTimes(1);
+});
+
+test("syncs the parent directory after rename and ignores directory-open failures", async () => {
+  const path = join(directory, "config.json");
+  const actualFs =
+    await vi.importActual<typeof import("node:fs/promises")>(
+      "node:fs/promises",
+    );
+  const dirSync = vi.fn().mockResolvedValue(undefined);
+  const dirClose = vi.fn().mockResolvedValue(undefined);
+
+  vi.mocked(fs.open).mockImplementation(async (target, flags, mode) => {
+    if (String(target) === directory && flags === "r") {
+      return {
+        sync: dirSync,
+        close: dirClose,
+      } as unknown as fs.FileHandle;
+    }
+    return actualFs.open(target, flags, mode);
+  });
+
+  await atomicWrite(path, "synced");
+  expect(fs.open).toHaveBeenCalledWith(directory, "r");
+  expect(dirSync).toHaveBeenCalledTimes(1);
+  expect(dirClose).toHaveBeenCalledTimes(1);
+  expect(dirSync.mock.invocationCallOrder[0]).toBeGreaterThan(
+    vi.mocked(fs.rename).mock.invocationCallOrder.at(-1) ?? 0,
+  );
+
+  // Opening a directory fails on platforms like Windows; atomicWrite still succeeds.
+  vi.mocked(fs.open).mockImplementation(async (target, flags, mode) => {
+    if (String(target) === directory && flags === "r") {
+      throw Object.assign(new Error("EPERM: operation not permitted"), {
+        code: "EPERM",
+      });
+    }
+    return actualFs.open(target, flags, mode);
+  });
+
+  await expect(atomicWrite(path, "windows-ok")).resolves.toBeUndefined();
+  expect(await fs.readFile(path, "utf8")).toBe("windows-ok");
+
+  vi.mocked(fs.open).mockImplementation(actualFs.open);
 });
