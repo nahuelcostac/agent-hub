@@ -1,0 +1,10 @@
+{
+    "numStartups": 2,
+    "mcpServers": {
+        "existing": {
+            "type": "http",
+            "url": "https://sample.example.invalid/mcp"
+        }
+    },
+    "lastReleaseNotesSeen": "2.0.0"
+}
