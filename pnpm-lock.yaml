@@ -108,6 +108,10 @@ importers:
       '@agent-hub/contracts':
         specifier: workspace:*
         version: link:../contracts
+    devDependencies:
+      '@agent-hub/testkit':
+        specifier: workspace:*
+        version: link:../testkit
 
   packages/testkit:
     dependencies:
