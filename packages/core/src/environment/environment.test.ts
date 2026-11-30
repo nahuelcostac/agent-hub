@@ -11,6 +11,30 @@ test("uses the injected environment and normalizes configured paths", () => {
   expect(env.sandbox).toBe(false);
 });
 
+test("leaves directory overrides absent by default in a sandbox", () => {
+  const env = createEnvironment({
+    home: "/virtual/sandbox",
+    env: { HOME: "/virtual/home" },
+  });
+
+  expect(env.env).toEqual({ HOME: "/virtual/sandbox" });
+  expect(env.agentHubHome).toBe("/virtual/sandbox/.agent-hub");
+});
+
+test("drops inherited directory overrides outside the sandbox", () => {
+  const env = createEnvironment({
+    home: "/virtual/sandbox",
+    env: {
+      CLAUDE_CONFIG_DIR: "/virtual/sandbox-sibling/claude",
+      CODEX_HOME: "../codex",
+      AGENT_HUB_HOME: "/virtual/home/.agent-hub",
+    },
+  });
+
+  expect(env.env).toEqual({ HOME: "/virtual/sandbox" });
+  expect(env.agentHubHome).toBe("/virtual/sandbox/.agent-hub");
+});
+
 test("selects sandbox HOME and supports injected binaries", async () => {
   const which = async () => "/virtual/bin/codex";
   const exec = async () => ({
@@ -22,8 +46,9 @@ test("selects sandbox HOME and supports injected binaries", async () => {
     home: "/virtual/sandbox",
     env: {
       HOME: "/virtual/home",
-      CODEX_HOME: "/virtual/home/.codex",
+      CODEX_HOME: "/virtual/sandbox/codex-demo",
       CLAUDE_CONFIG_DIR: "claude-demo",
+      AGENT_HUB_HOME: "state/../agent-hub-demo",
     },
     which,
     exec,
@@ -31,13 +56,13 @@ test("selects sandbox HOME and supports injected binaries", async () => {
 
   expect(env).toMatchObject({
     homeDir: "/virtual/sandbox",
-    agentHubHome: "/virtual/sandbox/.agent-hub",
+    agentHubHome: "/virtual/sandbox/agent-hub-demo",
     sandbox: true,
     env: {
       HOME: "/virtual/sandbox",
-      AGENT_HUB_HOME: "/virtual/sandbox/.agent-hub",
+      AGENT_HUB_HOME: "/virtual/sandbox/agent-hub-demo",
       CLAUDE_CONFIG_DIR: "/virtual/sandbox/claude-demo",
-      CODEX_HOME: "/virtual/sandbox/.codex",
+      CODEX_HOME: "/virtual/sandbox/codex-demo",
     },
   });
   expect(await env.which("codex")).toBe("/virtual/bin/codex");

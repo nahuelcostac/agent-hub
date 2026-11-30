@@ -19,6 +19,21 @@ const config = ".codex/config.toml";
 const adapter = createCodexAdapter();
 const cleanups: (() => Promise<void>)[] = [];
 
+test.each([
+  [undefined, "/virtual/sandbox/.codex"],
+  ["custom-codex", "/virtual/sandbox/custom-codex"],
+])("resolves sandbox paths with CODEX_HOME=%s", (codexHome, configRoot) => {
+  const env = createEnvironment({
+    home: "/virtual/sandbox",
+    env: codexHome === undefined ? {} : { CODEX_HOME: codexHome },
+  });
+
+  expect(adapter.resolvePaths(env)).toMatchObject({
+    configRoot,
+    files: { config: join(configRoot, "config.toml") },
+  });
+});
+
 afterEach(async () => {
   await Promise.all(cleanups.splice(0).map((cleanup) => cleanup()));
 });
