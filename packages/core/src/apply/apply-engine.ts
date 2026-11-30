@@ -163,8 +163,10 @@ async function rollback(
   check: (path: string) => void,
 ) {
   const originals = await backups.readSnapshot(backupId, touched);
-  const topDown = [...touched].sort((a, b) => comparePath(a + sep, b + sep));
+  const topDown = [...touched].sort(comparePath);
   const bottomUp = [...topDown].reverse();
+  const parents = new Set(topDown.map(dirname));
+  const unchangedLinks = new Set<string>();
   const failures: { path: string; error: unknown }[] = [];
   async function restore(path: string, operation: () => Promise<void>) {
     try {
@@ -184,6 +186,14 @@ async function rollback(
       if (current.kind === "dir") {
         if ((current.mode & 0o700) !== 0o700)
           await chmod(path, (current.mode & 0o7777) | 0o700);
+      } else if (
+        current.kind === "symlink" &&
+        original?.kind === "symlink" &&
+        current.target === original.target &&
+        (current.mode & 0o7777) === original.mode &&
+        !parents.has(path)
+      ) {
+        unchangedLinks.add(path);
       } else if (
         current.kind === "symlink" ||
         original?.kind !== "file" ||
@@ -211,13 +221,20 @@ async function rollback(
           if (!diskEntry(path)) await mkdir(path, { mode: 0o700 });
           break;
         case "symlink":
+          if (unchangedLinks.has(path)) break;
           await symlink(original.target, path);
           if (((diskEntry(path)?.mode ?? 0) & 0o7777) !== original.mode)
             await lchmod(path, original.mode);
           break;
-        case "file":
-          await atomicWrite(path, original.bytes, { mode: original.mode });
+        case "file": {
+          const current = diskEntry(path);
+          if (
+            current?.kind !== "file" ||
+            !current.bytes().equals(original.bytes)
+          )
+            await atomicWrite(path, original.bytes, { mode: original.mode });
           break;
+        }
       }
     });
   }

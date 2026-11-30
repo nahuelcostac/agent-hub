@@ -278,6 +278,34 @@ describe("ApplyEngine", () => {
     expect(await tree(at("work"))).toEqual(before);
   });
 
+  it("keeps an unchanged destination entry when a write fails before changing it", async () => {
+    const file = at("existing");
+    await writeFile(file, "original", { mode: 0o600 });
+    const inode = (await lstat(file)).ino;
+    const failure = new Error("Injected write failure before writing");
+    const engine = createApplyEngine({
+      env,
+      guard,
+      backups,
+      fsOps: {
+        atomicWrite: async () => {
+          throw failure;
+        },
+      },
+    });
+    const plan = planChanges([
+      {
+        kind: "modify",
+        path: file,
+        beforeHash: contentHash("original"),
+        after: "new",
+      },
+    ]);
+    await expect(engine.apply(plan)).rejects.toBe(failure);
+    expect(await readFile(file, "utf8")).toBe("original");
+    expect((await lstat(file)).ino).toBe(inode);
+  });
+
   it("removes a replacement symlink before rolling back its old children", async () => {
     const work = at("work");
     const dest = join(work, "dest");
