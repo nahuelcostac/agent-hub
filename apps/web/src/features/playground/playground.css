@@ -1,0 +1,49 @@
+.playground-tabs {
+  display: flex;
+  gap: var(--space);
+  margin-bottom: calc(4 * var(--space));
+}
+
+.playground-tabs button {
+  padding: calc(2 * var(--space)) calc(3 * var(--space));
+  border-radius: var(--radius-control);
+  color: var(--muted);
+  font-size: var(--text-small);
+  font-weight: 640;
+}
+
+.playground-tabs button:hover {
+  background: var(--hover);
+}
+
+.playground-tabs button[data-state="active"] {
+  background: var(--accent-surface);
+  color: var(--accent);
+}
+
+.playground-card,
+.playground-dialog {
+  padding: calc(5 * var(--space));
+}
+
+.playground-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--overlay);
+}
+
+.playground-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: min(28rem, calc(100% - 2rem));
+  transform: translate(-50%, -50%);
+}
+
+.playground-tooltip {
+  padding: var(--space) calc(2 * var(--space));
+  border-radius: var(--radius-control);
+  background: var(--text);
+  color: var(--surface);
+  font-size: var(--text-small);
+}
