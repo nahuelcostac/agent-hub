@@ -14,6 +14,18 @@ async function existingMode(path: string): Promise<number | undefined> {
   }
 }
 
+async function syncDirectory(directory: string): Promise<void> {
+  let dirHandle: Awaited<ReturnType<typeof open>> | undefined;
+  try {
+    dirHandle = await open(directory, "r");
+    await dirHandle.sync();
+  } catch {
+    // Opening or fsyncing a directory is not permitted on some platforms/filesystems (e.g. Windows).
+  } finally {
+    await dirHandle?.close().catch(() => {});
+  }
+}
+
 /** Replace a file atomically. Use mode for new files only. */
 export async function atomicWrite(
   path: string,
@@ -36,7 +48,9 @@ export async function atomicWrite(
     }
     await rename(temporaryPath, path);
   } catch (error) {
-    await unlink(temporaryPath);
+    await unlink(temporaryPath).catch(() => {});
     throw error;
   }
+
+  await syncDirectory(directory);
 }

@@ -44,6 +44,7 @@ Dependencias permitidas: `contracts ← config-io ← core ← adapter-* ← ser
 - Interfaces públicas: las de `docs/INTERFACES.md`. Cambiarlas requiere issue `type:contract-change`.
 - Identificadores, comentarios de código y **textos de la interfaz en inglés** (idioma por defecto de la UI; cadenas siempre externalizadas). Documentación de proyecto en español.
 - Sin dependencias nuevas sin justificarlas en la PR. Añádelas solo al `package.json` de tu paquete.
+- Si importas otro paquete del workspace (también en tests), declara la dependencia en `package.json` **y** la referencia en el `tsconfig.json` de tu paquete; verifica `pnpm check` en una worktree limpia (sin `dist/` previos).
 
 ## Tests
 

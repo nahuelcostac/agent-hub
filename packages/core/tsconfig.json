@@ -12,6 +12,9 @@
     },
     {
       "path": "../../packages/config-io"
+    },
+    {
+      "path": "../../packages/testkit"
     }
   ]
 }
