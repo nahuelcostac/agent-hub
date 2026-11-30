@@ -24,6 +24,7 @@ import type { PlanningFs } from "../planning/index.js";
 type SnapshotMeta = { reason: string; planId?: string };
 type BackupEntry =
   | { path: string; existed: false; kind: "file" }
+  | { path: string; existed: true; kind: "dir"; mode: number }
   | { path: string; existed: true; kind: "file"; mode: number; sha256: string }
   | {
       path: string;
@@ -35,12 +36,29 @@ type BackupEntry =
     };
 type Manifest = Omit<BackupSummary, "files"> & { files: BackupEntry[] };
 
+export type SnapshotEntry =
+  | { kind: "dir"; mode: number }
+  | { kind: "file"; mode: number; bytes: Buffer }
+  | { kind: "symlink"; mode: number; target: string };
+
 export interface BackupService {
   snapshot(paths: string[], meta: SnapshotMeta): Promise<BackupSummary>;
   list(): Promise<BackupSummary[]>;
   get(id: string): Promise<BackupSummary>;
   planRestore(id: string, fs: PlanningFs): Promise<Diagnostic[]>;
   prune(policy?: { keep?: number }): Promise<void>;
+}
+
+export interface RollbackBackupService extends BackupService {
+  snapshot(
+    paths: string[],
+    meta: SnapshotMeta,
+    options?: { includeDirectories?: boolean },
+  ): Promise<BackupSummary>;
+  readSnapshot(
+    id: string,
+    paths: ReadonlySet<string>,
+  ): Promise<Map<string, SnapshotEntry>>;
 }
 
 const backupIdPattern =
@@ -90,6 +108,7 @@ function blobPath(directory: string, index: number) {
 async function capture(
   path: string,
   destination: string,
+  includeDirectories: boolean,
 ): Promise<BackupEntry> {
   const stat = await statEntry(path);
   if (!stat) return { path, existed: false, kind: "file" };
@@ -104,6 +123,8 @@ async function capture(
       target,
     };
   }
+  if (includeDirectories && stat.isDirectory())
+    return { path, existed: true, kind: "dir", mode: stat.mode & 0o7777 };
   if (!stat.isFile())
     throw new AgentHubError(
       "VALIDATION",
@@ -141,12 +162,13 @@ function parseManifest(text: string, id: string): Manifest {
         typeof mode !== "number" ||
         !Number.isInteger(mode) ||
         mode < 0 ||
-        mode > 0o7777 ||
-        typeof sha256 !== "string" ||
-        !sha256Pattern.test(sha256)
+        mode > 0o7777
       ) {
         throw invalidBackup();
       }
+      if (kind === "dir") return { path, existed: true, kind, mode };
+      if (typeof sha256 !== "string" || !sha256Pattern.test(sha256))
+        throw invalidBackup();
       if (kind === "file") return { path, existed: true, kind, mode, sha256 };
       if (
         kind !== "symlink" ||
@@ -170,7 +192,7 @@ function checkedSummary(manifest: Manifest): BackupSummary {
   return backupSummarySchema.parse(manifest);
 }
 
-export function createBackupService(env: Environment): BackupService {
+export function createBackupService(env: Environment): RollbackBackupService {
   const root = resolve(env.agentHubHome, "backups");
   const sandbox = env.sandbox
     ? createPathGuard({
@@ -228,6 +250,16 @@ export function createBackupService(env: Environment): BackupService {
     }
   }
 
+  async function loadBytes(id: string, index: number, sha256: string) {
+    try {
+      const { bytes } = await readRegularFile(blobPath(join(root, id), index));
+      if (contentHash(bytes) === sha256) return bytes;
+    } catch {
+      throw invalidBackup();
+    }
+    throw invalidBackup();
+  }
+
   async function list() {
     if (!(await checkRoot())) return [];
     const entries = await readdir(root, { withFileTypes: true });
@@ -252,7 +284,7 @@ export function createBackupService(env: Environment): BackupService {
   }
 
   return {
-    async snapshot(paths, meta) {
+    async snapshot(paths, meta, { includeDirectories = false } = {}) {
       const uniquePaths = [...new Set(paths)];
       for (const path of uniquePaths) assertSnapshotPath(path);
       if (
@@ -271,7 +303,9 @@ export function createBackupService(env: Environment): BackupService {
         try {
           const files: BackupEntry[] = [];
           for (const [index, path] of uniquePaths.entries()) {
-            files.push(await capture(path, blobPath(stage, index)));
+            files.push(
+              await capture(path, blobPath(stage, index), includeDirectories),
+            );
           }
           const manifest = {
             ...identity,
@@ -304,7 +338,6 @@ export function createBackupService(env: Environment): BackupService {
     },
     async planRestore(id, fs) {
       const manifest = await loadManifest(id);
-      const directory = join(root, id);
       const operations: (() => void)[] = [];
       const diagnostics: Diagnostic[] = [];
 
@@ -322,6 +355,18 @@ export function createBackupService(env: Environment): BackupService {
           else if (current) operations.push(() => fs.remove(path));
           continue;
         }
+        if (entry.kind === "dir") {
+          if (current?.kind !== "dir") {
+            diagnostics.push({
+              code: "VALIDATION",
+              severity: "error",
+              path,
+              message:
+                "The planning filesystem cannot recreate this directory.",
+            });
+          }
+          continue;
+        }
         if (current?.kind === "dir") {
           diagnostics.push({
             code: "CONFLICT",
@@ -335,13 +380,7 @@ export function createBackupService(env: Environment): BackupService {
           operations.push(() => fs.symlink(entry.target, path));
           continue;
         }
-        let bytes: Buffer;
-        try {
-          ({ bytes } = await readRegularFile(blobPath(directory, index)));
-        } catch {
-          throw invalidBackup();
-        }
-        if (contentHash(bytes) !== entry.sha256) throw invalidBackup();
+        const bytes = await loadBytes(id, index, entry.sha256);
         const text = bytes.toString("utf8");
         if (!Buffer.from(text).equals(bytes)) {
           diagnostics.push({
@@ -371,6 +410,33 @@ export function createBackupService(env: Environment): BackupService {
       for (const { id } of backups.slice(keep, -1)) {
         await rm(join(root, id), { recursive: true, force: true });
       }
+    },
+    async readSnapshot(id, paths) {
+      const manifest = await loadManifest(id);
+      const entries = new Map<string, SnapshotEntry>();
+      for (const [index, entry] of manifest.files.entries()) {
+        const { path } = entry;
+        if (!entry.existed || !paths.has(path)) continue;
+        // The destination may have a different type now. The apply engine
+        // checks its path when restoring it, after restoring its ancestors.
+        const { kind, mode } = entry;
+        switch (kind) {
+          case "dir":
+            entries.set(path, { kind, mode });
+            break;
+          case "symlink":
+            entries.set(path, { kind, mode, target: entry.target });
+            break;
+          case "file":
+            entries.set(path, {
+              kind,
+              mode,
+              bytes: await loadBytes(id, index, entry.sha256),
+            });
+            break;
+        }
+      }
+      return entries;
     },
   };
 }

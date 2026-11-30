@@ -27,3 +27,12 @@ export {
   type HarnessAdapter,
   type HarnessPaths,
 };
+
+// Apply and plan storage.
+
+export {
+  type ApplyEngine,
+  createApplyEngine,
+  createPlanStore,
+  type PlanStore,
+} from "./apply/index.js";
