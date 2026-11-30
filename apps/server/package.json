@@ -19,6 +19,7 @@
     "@agent-hub/contracts": "workspace:*",
     "@agent-hub/core": "workspace:*",
     "@hono/node-server": "^2.1.11",
+    "diff": "^8.0.4",
     "hono": "^4.13.23"
   },
   "devDependencies": {

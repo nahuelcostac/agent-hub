@@ -1,17 +1,15 @@
 import { AgentHubError, API_BASE_PATH } from "@agent-hub/contracts";
-import type { Environment } from "@agent-hub/core";
 import { Hono } from "hono";
 import { handleError } from "./errors.js";
 import { mountRoutes } from "./routes/index.js";
 import { localhostOnly, requireToken } from "./security.js";
+import { createServerServices, type ServerServices } from "./services.js";
 import { createWebHandler } from "./static.js";
 
-export interface ServerServices {
-  environment: Environment;
-}
+export type { ServerServices } from "./services.js";
 
 export interface AppOptions {
-  services?: ServerServices;
+  services?: ServerServices | Pick<ServerServices, "environment">;
   token: string;
   port: number;
   webRoot?: string;
@@ -28,7 +26,13 @@ export function createApp({
   app.onError(handleError);
   app.use("*", localhostOnly(port));
   app.use(`${API_BASE_PATH}/*`, requireToken(token));
-  mountRoutes(app, services);
+  mountRoutes(
+    app,
+    services &&
+      ("plans" in services
+        ? services
+        : createServerServices(services.environment)),
+  );
   app.notFound((c) => {
     const path = c.req.path;
     if (path === API_BASE_PATH || path.startsWith(`${API_BASE_PATH}/`)) {

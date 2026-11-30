@@ -9,6 +9,7 @@ import { createEnvironment } from "@agent-hub/core";
 import { createAdaptorServer } from "@hono/node-server";
 import { createApp, type ServerServices } from "./app.js";
 import { LOOPBACK } from "./security.js";
+import { createServerServices } from "./services.js";
 
 const DEFAULT_PORT = 4519;
 const MAX_PORT = 65535;
@@ -102,7 +103,7 @@ async function main(args: string[]): Promise<void> {
   const environment = createEnvironment({ home: options.home });
   const token = randomBytes(32).toString("hex");
   const { address } = await listenOnLoopback(
-    { environment },
+    createServerServices(environment),
     token,
     options.port,
   );
