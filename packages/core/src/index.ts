@@ -9,3 +9,21 @@ export type { Environment, PathGuard };
 // Keep backup exports in a separate group so this barrel stays append-only.
 
 export { type BackupService, createBackupService } from "./backup/index.js";
+
+import {
+  type AdapterContext,
+  type AdapterRegistry,
+  createAdapterContext,
+  createAdapterRegistry,
+  type HarnessAdapter,
+  type HarnessPaths,
+} from "./adapters/index.js";
+
+export {
+  type AdapterContext,
+  type AdapterRegistry,
+  createAdapterContext,
+  createAdapterRegistry,
+  type HarnessAdapter,
+  type HarnessPaths,
+};
