@@ -11,5 +11,8 @@
   },
   "dependencies": {
     "@agent-hub/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "smol-toml": "^1.9.1"
   }
 }
