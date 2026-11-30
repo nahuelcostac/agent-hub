@@ -4,9 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "tsc -b",
     "test": "vitest run --config ../../vitest.config.ts --project @agent-hub/contracts"
   },
   "exports": {
     ".": "./dist/index.js"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
   }
 }
