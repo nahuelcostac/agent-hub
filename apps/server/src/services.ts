@@ -5,6 +5,7 @@ import {
   createApplyEngine,
   createBackupService,
   createCatalogService,
+  createMcpService,
   createMemoryPlanningFs,
   createPathGuard,
   createPlanningFs,
@@ -149,6 +150,12 @@ export function createServerServices(
       resolver: createSkillSourceResolver({ env: environment }),
       planStore,
       staging,
+    }),
+    mcp: createMcpService({
+      env: environment,
+      adapters: harnesses,
+      registry,
+      planStore,
     }),
   };
 }
