@@ -353,7 +353,11 @@ afterEach(async () => {
 
 describe("createMcpService", () => {
   it("creates an MCP server for two harnesses, applies it, and both list it", async () => {
-    let nowMs = Date.parse("2026-12-01T10:00:00.000Z");
+    // Start from the real clock: the ApplyEngine checks plan expiry with Date.now().
+    const t0 = Date.now();
+    const t1 = t0 + 5 * 60_000;
+    const iso = (ms: number) => new Date(ms).toISOString();
+    let nowMs = t0;
     const ctx = await setupHarness({}, undefined, () => nowMs);
     cleanups.push(ctx.sandbox.cleanup);
 
@@ -424,8 +428,8 @@ describe("createMcpService", () => {
         "fake-claude": { enabled: true },
         "fake-codex": { enabled: true },
       },
-      createdAt: "2026-12-01T10:00:00.000Z",
-      updatedAt: "2026-12-01T10:00:00.000Z",
+      createdAt: iso(t0),
+      updatedAt: iso(t0),
     });
 
     const regStat = await lstat(ctx.registry.path);
@@ -442,7 +446,7 @@ describe("createMcpService", () => {
     });
 
     // Update server: disable in Codex and drop Claude from targets -> planRemove for Claude.
-    nowMs = Date.parse("2026-12-01T10:05:00.000Z");
+    nowMs = t1;
     const updatePlan = await ctx.mcpService.planUpsert({
       server: {
         ...server,
@@ -474,12 +478,8 @@ describe("createMcpService", () => {
     });
 
     const regAfter = await ctx.readRegistryNow();
-    expect(regAfter.mcpServers.github?.createdAt).toBe(
-      "2026-12-01T10:00:00.000Z",
-    );
-    expect(regAfter.mcpServers.github?.updatedAt).toBe(
-      "2026-12-01T10:05:00.000Z",
-    );
+    expect(regAfter.mcpServers.github?.createdAt).toBe(iso(t0));
+    expect(regAfter.mcpServers.github?.updatedAt).toBe(iso(t1));
     expect(regAfter.mcpServers.github?.targets).toEqual({
       "fake-codex": { enabled: false },
     });
