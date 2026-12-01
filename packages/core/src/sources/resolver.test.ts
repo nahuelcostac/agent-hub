@@ -100,11 +100,22 @@ describe("createSkillSourceResolver", () => {
     });
   });
 
-  it("dispatches GitHub inputs only when a resolver is supplied", async () => {
+  it("uses the built-in GitHub resolver and accepts an override", async () => {
     const input = { kind: "github", input: "example/skills" } as const;
-    await expect(resolver.inspect(input)).rejects.toMatchObject({
-      code: "SOURCE_FETCH_FAILED",
+    const exec = vi.fn(async () => ({ code: 127, stdout: "", stderr: "" }));
+    const builtIn = createSkillSourceResolver({
+      env: createEnvironment({ home: box.home, env: box.envVars, exec }),
+      tempDir: () => box.home,
     });
+    await expect(builtIn.inspect(input)).rejects.toMatchObject({
+      code: "SOURCE_FETCH_FAILED",
+      message: expect.stringContaining("Install Git"),
+    });
+    expect(exec).toHaveBeenCalledWith(
+      "env",
+      expect.arrayContaining(["https://github.com/example/skills"]),
+      { timeoutMs: 30_000 },
+    );
     const result: SourceInspection = {
       resolved: {
         kind: "github",

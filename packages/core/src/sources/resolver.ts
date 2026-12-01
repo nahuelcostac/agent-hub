@@ -5,6 +5,7 @@ import {
   type SkillSourceInspectInput,
 } from "@agent-hub/contracts";
 import type { Environment } from "../environment/index.js";
+import { inspectGithubSource } from "./github.js";
 import { inspectLocalSource, type LocalSourceInput } from "./local.js";
 
 type GithubSourceInput = Extract<SkillSourceInspectInput, { kind: "github" }>;
@@ -13,6 +14,8 @@ export interface SourceInspection {
   resolved: SkillSource;
   stagingDir: string;
   skills: DiscoveredSkill[];
+  /** Git tree IDs keyed by each skill path relative to stagingDir. */
+  treeShas?: ReadonlyMap<string, string>;
 }
 
 export interface SkillSourceResolver {
@@ -43,10 +46,7 @@ export function createSkillSourceResolver({
             );
           }
           if (github) return github(input);
-          throw new AgentHubError(
-            "SOURCE_FETCH_FAILED",
-            "GitHub skill sources are unavailable.",
-          );
+          return inspectGithubSource(input.input, env, { tempDir });
         default:
           throw new AgentHubError("VALIDATION", "Unknown skill source kind.");
       }

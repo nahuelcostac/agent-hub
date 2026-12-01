@@ -5,6 +5,11 @@ export {
   createCatalogService,
 } from "./catalog.js";
 export {
+  createMcpService,
+  type McpService,
+  type McpServiceOptions,
+} from "./mcp.js";
+export {
   createSkillService,
   type InspectSkillSourceInput,
   type SkillService,

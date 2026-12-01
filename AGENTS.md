@@ -57,6 +57,7 @@ Dependencias permitidas: `contracts ← config-io ← core ← adapter-* ← ser
 
 - `pnpm-lock.yaml`: no lo edites a mano; si hay conflicto, haz rebase sobre `main` y ejecuta `pnpm install`. **Si añades o cambias dependencias, incluye `pnpm-lock.yaml` en tu PR y verifica que `pnpm install --frozen-lockfile` funciona.**
 - `packages/core/src/index.ts` ya reexporta todos los módulos (`export * from "./<módulo>/index.js"`): **no lo edites**; exporta desde el `index.ts` de tu módulo.
+- **UI (`apps/web`)**: cada pantalla vive en `src/features/<feature>/` y pone sus textos en su propio `messages.ts` (claves con el prefijo de la feature), que `src/i18n/en.ts` ya incorpora. Las rutas de las pantallas del MVP ya están registradas en `src/routes.tsx` con páginas provisionales: sustitúyelas en tu carpeta, no edites `en.ts` ni `routes.tsx` salvo para algo nuevo.
 - Otros barrels (`src/index.ts`) y puntos de registro (`apps/server/src/adapters.ts`, `apps/server/src/routes/index.ts`, `apps/web/src/routes.tsx`): solo **añadir** líneas, nunca reordenar ni reformatear.
 - `docs/INTERFACES.md` y `packages/contracts`: ver regla de contratos.
 

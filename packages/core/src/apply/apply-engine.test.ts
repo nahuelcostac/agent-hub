@@ -5,6 +5,7 @@ import {
   readdir,
   readFile,
   readlink,
+  rename,
   symlink,
   writeFile,
 } from "node:fs/promises";
@@ -67,6 +68,107 @@ async function tree(path: string): Promise<unknown> {
 }
 
 describe("ApplyEngine", () => {
+  it("uses private permissions below Agent Hub Home and standard permissions elsewhere", async () => {
+    const config = at("custom", "codex", "config.toml");
+    const registry = join(env.agentHubHome, "nested", "registry.json");
+    const guard = createPathGuard({
+      writableRoots: [config, registry],
+      neverTouch: [],
+    });
+    const engine = createApplyEngine({ env, guard, backups });
+    const plan = planChanges([
+      { kind: "create", path: config, beforeHash: null, after: "" },
+      { kind: "create", path: registry, beforeHash: null, after: "{}" },
+    ]);
+
+    await engine.apply(plan);
+
+    expect(await mode(at("custom"))).toBe(0o755 & ~process.umask());
+    expect(await mode(at("custom", "codex"))).toBe(0o755 & ~process.umask());
+    expect(await mode(join(env.agentHubHome, "nested"))).toBe(
+      0o700 & ~process.umask(),
+    );
+  });
+
+  it("restricts ancestor creation to parents of a writable change", async () => {
+    const ancestor = at("custom");
+    const guard = createPathGuard({
+      writableRoots: [join(ancestor, "config.toml")],
+      neverTouch: [],
+    });
+    const engine = createApplyEngine({ env, guard, backups });
+    for (const change of [
+      { kind: "mkdir", path: ancestor, beforeHash: null },
+      { kind: "create", path: ancestor, beforeHash: null, after: "" },
+      { kind: "mkdir", path: at("unrelated"), beforeHash: null },
+    ] satisfies FileChange[]) {
+      await expect(engine.apply(planChanges([change]))).rejects.toMatchObject({
+        code: "PATH_FORBIDDEN",
+      });
+    }
+    expect(await sandbox.tree()).toEqual([]);
+  });
+
+  it("removes implicitly created roots and ancestors after a failed write", async () => {
+    const existing = at("existing");
+    await mkdir(existing);
+    const ancestor = join(existing, "custom");
+    const root = join(ancestor, ".agents", "skills");
+    const file = join(root, "review", "SKILL.md");
+    const guard = createPathGuard({ writableRoots: [root], neverTouch: [] });
+    const failure = new Error("Injected write failure");
+    const write = vi.fn(atomicWrite).mockImplementationOnce(async (...args) => {
+      await atomicWrite(...args);
+      throw failure;
+    });
+    const engine = createApplyEngine({
+      env,
+      guard,
+      backups,
+      fsOps: { atomicWrite: write },
+    });
+    const plan = planChanges([
+      { kind: "create", path: file, beforeHash: null, after: "Review" },
+    ]);
+
+    await expect(engine.apply(plan)).rejects.toBe(failure);
+    expect(await readdir(existing)).toEqual([]);
+    await expect(engine.apply(plan)).resolves.toMatchObject({
+      planId: plan.id,
+    });
+    expect(await readFile(file, "utf8")).toBe("Review");
+  });
+
+  it("keeps an ancestor directory that replaces one created during apply", async () => {
+    const ancestor = at("custom");
+    const original = at("moved");
+    const file = join(ancestor, "config.toml");
+    const guard = createPathGuard({ writableRoots: [file], neverTouch: [] });
+    const failure = new Error("Injected write failure");
+    const engine = createApplyEngine({
+      env,
+      guard,
+      backups,
+      fsOps: {
+        atomicWrite: async () => {
+          await rename(ancestor, original);
+          await mkdir(ancestor);
+          throw failure;
+        },
+      },
+    });
+
+    await expect(
+      engine.apply(
+        planChanges([
+          { kind: "create", path: file, beforeHash: null, after: "" },
+        ]),
+      ),
+    ).rejects.toBe(failure);
+    expect(await readdir(ancestor)).toEqual([]);
+    expect(await readdir(original)).toEqual([]);
+  });
+
   it("applies a PlanningFs plan with text, links, directory overlays and private files", async () => {
     const work = at("work");
     await mkdir(at("work", "source", "empty"), { recursive: true });
