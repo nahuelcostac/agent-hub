@@ -228,6 +228,17 @@ async function planOverride(
     }
   }
 
+  // Removing the last override drops the now-empty object, so re-enabling a skill
+  // disabled by an earlier plan restores settings.json to its pre-disable shape.
+  if (
+    !disabling &&
+    value === undefined &&
+    overrides &&
+    Object.keys(overrides).length === 1
+  ) {
+    editPath = [overridesKey];
+  }
+
   const edited = editJson(text ?? emptySettings, [{ path: editPath, value }]);
   if (typeof edited !== "string") {
     return [skillError(edited.code, edited.message, file)];

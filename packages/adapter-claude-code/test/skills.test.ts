@@ -139,7 +139,8 @@ describe("Claude Code skill discovery", () => {
     expect(await ctx.fs.changes()).toEqual([
       expect.objectContaining({
         path: settingsFile,
-        after: '{"skillOverrides":{}}\n',
+        // The last override is removed together with its now-empty object.
+        after: "{}\n",
       }),
     ]);
   });
