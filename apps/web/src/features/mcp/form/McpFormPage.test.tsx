@@ -31,9 +31,12 @@ beforeEach(() => {
   requests = [];
   server.resetHandlers(...createHandlers());
   server.use(
-    http.post(apiRoutes.planMcpUpsert.path, async ({ request }) => {
-      requests.push(await request.clone().json());
-    }),
+    http.post<never, PlanMcpUpsertRequest>(
+      apiRoutes.planMcpUpsert.path,
+      async ({ request }) => {
+        requests.push(await request.clone().json());
+      },
+    ),
   );
 });
 
@@ -46,7 +49,7 @@ afterEach(async () => {
 
 afterAll(() => server.close());
 
-async function renderForm(path = "/mcp/new") {
+async function renderForm(path = "/mcp/new", viaLink?: string) {
   const user = userEvent.setup();
   render(
     <QueryClientProvider client={queryClient}>
@@ -55,7 +58,10 @@ async function renderForm(path = "/mcp/new") {
       </MemoryRouter>
     </QueryClientProvider>,
   );
-  await screen.findByRole("textbox", { name: "Name", exact: true });
+  if (viaLink) {
+    await user.click(await screen.findByRole("link", { name: viaLink }));
+  }
+  await screen.findByRole("textbox", { name: "Name" });
   return user;
 }
 
@@ -67,15 +73,15 @@ async function openReview(user: ReturnType<typeof userEvent.setup>) {
 async function applyReview(
   user: ReturnType<typeof userEvent.setup>,
   dialog: HTMLElement,
+  name: string,
 ) {
-  await user.click(
-    within(dialog).getByRole("button", { name: "Apply", exact: true }),
-  );
+  await user.click(within(dialog).getByRole("button", { name: "Apply" }));
   await screen.findByRole("heading", { name: "MCP servers", level: 1 });
+  await screen.findByRole("link", { name: `Edit ${name}` });
 }
 
 test("creates stdio with editable arguments, cwd, and an environment reference", async () => {
-  const user = await renderForm();
+  const user = await renderForm("/mcp", "Add server");
   await user.type(
     screen.getByLabelText("Name", { exact: true }),
     "local-tools",
@@ -140,7 +146,7 @@ test("creates stdio with editable arguments, cwd, and an environment reference",
       targets: { "claude-code": { enabled: true }, codex: { enabled: true } },
     },
   ]);
-  await applyReview(user, dialog);
+  await applyReview(user, dialog, "local-tools");
 });
 
 test("creates HTTP with a header reference and a bearer token variable", async () => {
@@ -181,11 +187,11 @@ test("creates HTTP with a header reference and a bearer token variable", async (
       targets: { codex: { enabled: true } },
     },
   ]);
-  await applyReview(user, dialog);
+  await applyReview(user, dialog, "remote-tools");
 });
 
 test("keeps an existing secret and the disabled Codex assignment on edit", async () => {
-  const user = await renderForm("/mcp/github/edit");
+  const user = await renderForm("/mcp", "Edit github");
   expect(
     screen.getByLabelText<HTMLInputElement>("Name", { exact: true }).readOnly,
   ).toBe(true);
@@ -203,7 +209,7 @@ test("keeps an existing secret and the disabled Codex assignment on edit", async
     "claude-code": { enabled: true },
     codex: { enabled: false },
   });
-  await applyReview(user, dialog);
+  await applyReview(user, dialog, "github");
 });
 
 test("replaces a secret, masks the input by default, and keeps the value out of review and storage", async () => {
@@ -229,7 +235,7 @@ test("replaces a secret, masks the input by default, and keeps the value out of 
   expect(dialog.outerHTML).not.toContain(marker);
   expect(JSON.stringify(window.localStorage)).not.toContain(marker);
   expect(JSON.stringify(window.sessionStorage)).not.toContain(marker);
-  await applyReview(user, dialog);
+  await applyReview(user, dialog, "github");
   expect(document.body.innerHTML).not.toContain(marker);
 });
 
