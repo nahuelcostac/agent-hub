@@ -1,0 +1,131 @@
+.mcp-form-page {
+  display: grid;
+  gap: 1rem;
+  max-width: 56rem;
+  justify-items: start;
+}
+
+.mcp-form {
+  width: 100%;
+}
+
+.mcp-form-editor,
+.mcp-form-basics,
+.mcp-form-field {
+  display: grid;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.mcp-form-editor {
+  gap: 1.25rem;
+}
+
+.mcp-form-basics {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1rem;
+}
+
+.mcp-form-field > label,
+.mcp-form-list > legend {
+  font-weight: 600;
+}
+
+.mcp-form-field > input,
+.mcp-form-field > select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: 0.375rem 0.625rem;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.mcp-form-field > input[readonly] {
+  background: var(--canvas);
+}
+
+.mcp-form-field > input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.mcp-form-list {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  min-width: 0;
+  padding: 0.75rem;
+}
+
+.mcp-form-list > legend {
+  padding-inline: 0.375rem;
+}
+
+.mcp-form-list > * + * {
+  margin-top: 0.5rem;
+}
+
+.mcp-form-argument,
+.mcp-form-secret,
+.mcp-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.mcp-form-argument > .mcp-form-field,
+.mcp-form-secret > .mcp-form-field {
+  flex: 1 1 12rem;
+}
+
+.mcp-form-value-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  align-items: start;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: var(--canvas);
+  border-radius: var(--radius-control);
+}
+
+.mcp-form-value-row > .button {
+  justify-self: start;
+  align-self: end;
+}
+
+.mcp-form-actions {
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+.mcp-form-harness {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 1.75rem;
+  width: fit-content;
+}
+
+.mcp-form-harness input {
+  accent-color: var(--accent);
+}
+
+.mcp-form-hint,
+.mcp-form-error,
+.mcp-form-warning {
+  font-size: var(--text-small);
+}
+
+.mcp-form-hint {
+  color: var(--muted);
+}
+
+.mcp-form-error {
+  color: var(--danger);
+}
+
+.mcp-form-warning {
+  color: var(--warning);
+}
