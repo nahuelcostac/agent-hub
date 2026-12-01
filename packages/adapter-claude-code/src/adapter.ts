@@ -8,14 +8,14 @@ import type { Environment, HarnessAdapter } from "@agent-hub/core";
 import { claudeCodeMcpAdapter } from "./mcp.js";
 import { CLAUDE_CODE_ID } from "./mcp-mapping.js";
 import { resolvePaths } from "./paths.js";
+import { claudeCodeSkillsAdapter } from "./skills.js";
 
 export const CLAUDE_CODE_DISPLAY_NAME = "Claude Code";
 export const CLAUDE_CODE_DOCS_URL = "https://code.claude.com/docs/en/overview";
 export const CLAUDE_CODE_VERIFIED_AGAINST = "Claude Code 2.1.332";
 
 export const CLAUDE_CODE_CAPABILITIES: HarnessCapabilities = {
-  // TODO(#14): Enable skills capabilities once skill management is implemented.
-  skills: { install: false, toggle: false },
+  skills: { install: true, toggle: true },
   mcp: { transports: ["stdio", "http"], disableInPlace: false },
 };
 
@@ -26,17 +26,6 @@ async function pathExists(targetPath: string): Promise<boolean> {
   } catch {
     return false;
   }
-}
-
-function skillNotImplementedDiagnostic(action: string): Diagnostic[] {
-  return [
-    {
-      code: "NOT_IMPLEMENTED",
-      severity: "warning",
-      message: `Claude Code skill ${action} is not implemented yet.`,
-      harnessId: CLAUDE_CODE_ID,
-    },
-  ];
 }
 
 async function getClaudeVersion(
@@ -135,21 +124,7 @@ export function createClaudeCodeAdapter(): HarnessAdapter {
     capabilities: CLAUDE_CODE_CAPABILITIES,
     resolvePaths,
     detect: detectClaudeCode,
-    // TODO(#14): Implement Claude Code skill listing and planning.
-    skills: {
-      async list() {
-        return [];
-      },
-      async planInstall() {
-        return skillNotImplementedDiagnostic("installation");
-      },
-      async planUninstall() {
-        return skillNotImplementedDiagnostic("uninstallation");
-      },
-      async planSetEnabled() {
-        return skillNotImplementedDiagnostic("toggling");
-      },
-    },
+    skills: claudeCodeSkillsAdapter,
     mcp: claudeCodeMcpAdapter,
   };
 }
