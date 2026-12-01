@@ -5,6 +5,7 @@ import { apiRoutes, type HealthResponse } from "@agent-hub/contracts";
 import type { Hono } from "hono";
 import type { ServerServices } from "../app.js";
 import { mountBackupRoutes } from "./backups.js";
+import { mountMcpRoutes } from "./mcp.js";
 import { mountPlanRoutes } from "./plans.js";
 
 const { version } = createRequire(import.meta.url)("../../package.json") as {
@@ -18,5 +19,6 @@ export function mountRoutes(app: Hono, _services?: ServerServices): void {
   if (_services) {
     mountPlanRoutes(app, _services);
     mountBackupRoutes(app, _services);
+    mountMcpRoutes(app, _services);
   }
 }

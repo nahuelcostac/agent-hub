@@ -4,6 +4,8 @@ import {
   createAdapterContext,
   createApplyEngine,
   createBackupService,
+  createCatalogService,
+  createMcpService,
   createMemoryPlanningFs,
   createPathGuard,
   createPlanningFs,
@@ -41,6 +43,17 @@ export function createServerServices(
   const backups = createBackupService(environment);
   const engine = createApplyEngine({ env: environment, guard, backups });
   const registry = createRegistry(environment);
+  const catalog = createCatalogService({
+    env: environment,
+    adapters: harnesses,
+    registry,
+  });
+  const mcp = createMcpService({
+    env: environment,
+    adapters: harnesses,
+    registry,
+    planStore,
+  });
   const appliedAfterExpiry = new Set<string>();
 
   function get(id: string): ChangePlan {
@@ -131,5 +144,7 @@ export function createServerServices(
         });
       },
     },
+    catalog,
+    mcp,
   };
 }
