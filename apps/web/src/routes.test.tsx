@@ -3,19 +3,23 @@
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { MemoryRouter } from "react-router";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, expect, test, vi } from "vitest";
 import {
   type SandboxStatus,
   SandboxStatusContext,
 } from "./components/AppShell.js";
 import { t } from "./i18n/index.js";
+import { server } from "./mocks/server.js";
 import { AppRoutes } from "./routes.js";
 
+beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
 afterEach(cleanup);
+afterAll(() => server.close());
 
 function renderShell(
   path = "/",
@@ -25,10 +29,15 @@ function renderShell(
   } = {},
 ) {
   const onRefresh = vi.fn();
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   const routes = (
-    <MemoryRouter initialEntries={[path]}>
-      <AppRoutes sandboxMode={options.sandboxMode} onRefresh={onRefresh} />
-    </MemoryRouter>
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter initialEntries={[path]}>
+        <AppRoutes sandboxMode={options.sandboxMode} onRefresh={onRefresh} />
+      </MemoryRouter>
+    </QueryClientProvider>
   );
   render(
     options.contextSandboxMode ? (
@@ -59,17 +68,19 @@ test("navigates between all four sections and marks the current page", async () 
   );
 
   for (const [page, emptyTitle] of [
-    ["Skills", "No skills to show"],
+    ["Skills", null],
     ["MCP servers", "No MCP servers to show"],
     ["Changes & backups", "No changes or backups to show"],
     ["Dashboard", "No coding tools to show"],
-  ]) {
+  ] as const) {
     const link = nav.getByRole("link", { name: page });
     await user.click(link);
     await main.findByRole("heading", { level: 1, name: page });
-    expect(
-      main.getByRole("heading", { level: 2, name: emptyTitle }),
-    ).toBeDefined();
+    if (emptyTitle) {
+      expect(
+        main.getByRole("heading", { level: 2, name: emptyTitle }),
+      ).toBeDefined();
+    }
     expect(nav.getByRole("link", { current: "page" })).toBe(link);
     expect(document.activeElement).toBe(screen.getByRole("main"));
   }

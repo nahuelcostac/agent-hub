@@ -1,3 +1,36 @@
-// UI strings for this feature (English). Keys must be unique across the app;
-// prefix them with "skillsCatalog". Merged into the catalog by src/i18n/en.ts.
-export const messages = {} as const;
+export const messages = {
+  skillsCatalogInstall: "Install skill",
+  skillsCatalogSearch: "Search skills",
+  skillsCatalogHarness: "Harness",
+  skillsCatalogState: "State",
+  skillsCatalogSource: "Source",
+  skillsCatalogAllHarnesses: "All harnesses",
+  skillsCatalogAllStates: "All states",
+  skillsCatalogAllSources: "All sources",
+  skillsCatalogSkill: "Skill",
+  skillsCatalogActions: "Actions",
+  skillsCatalogLocal: "Local",
+  skillsCatalogGitHub: "GitHub",
+  skillsCatalogSkillsCli: "npx skills",
+  skillsCatalogUnknown: "Unknown",
+  skillsCatalogUpdate: "Update available",
+  skillsCatalogReadOnly: "Read only",
+  skillsCatalogAdd: "Add",
+  skillsCatalogAddLabel: "Add {skill} to {harness}",
+  skillsCatalogEnableLabel: "Enable {skill} in {harness}",
+  skillsCatalogRemove: "Remove",
+  skillsCatalogRemoveLabel: "Remove {skill} from {harness}",
+  skillsCatalogUninstall: "Uninstall",
+  skillsCatalogUninstallLabel: "Uninstall {skill}",
+  skillsCatalogUninstallDescription:
+    "Review the changes to remove this skill from Agent Hub and the harnesses where it is installed.",
+  skillsCatalogReviewUninstall: "Review uninstall",
+  skillsCatalogNoMatches: "No skills match your filters",
+  skillsCatalogNoMatchesDescription:
+    "Try a different search or clear the filters.",
+  skillsCatalogClearFilters: "Clear filters",
+  skillsCatalogLoadError: "Could not load skills",
+  skillsCatalogLoadErrorDescription: "Try loading the catalog again.",
+  skillsCatalogPlanning: "Preparing changes…",
+  skillsCatalogPlanError: "Could not prepare the changes. Try again.",
+} as const;
