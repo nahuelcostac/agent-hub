@@ -1,0 +1,144 @@
+.skills-catalog {
+  display: grid;
+  min-width: 0;
+  gap: calc(5 * var(--space));
+}
+
+.skills-catalog-header,
+.skills-catalog-filters,
+.skills-catalog-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(3 * var(--space));
+}
+
+.skills-catalog-header {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.skills-catalog-header .page-title {
+  margin: 0;
+}
+
+.skills-catalog-install:hover {
+  background: var(--accent-hover);
+}
+
+.skills-catalog-filters label {
+  display: grid;
+  flex: 1 1 8rem;
+  gap: var(--space);
+  color: var(--muted);
+  font-size: var(--text-small);
+  font-weight: 640;
+}
+
+.skills-catalog-filters label:first-child {
+  flex: 2 1 15rem;
+}
+
+.skills-catalog-filters :is(input, select) {
+  width: 100%;
+  min-height: 2.5rem;
+  padding-inline: calc(3 * var(--space));
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 400;
+}
+
+.skills-catalog-scroll {
+  overflow-x: auto;
+}
+
+.skills-catalog-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+.skills-catalog-table thead {
+  background: var(--hover);
+}
+
+.skills-catalog-table :is(th, td) {
+  padding: calc(3 * var(--space)) calc(4 * var(--space));
+  text-align: start;
+  vertical-align: top;
+}
+
+.skills-catalog-table thead th {
+  color: var(--muted);
+  font-size: var(--text-small);
+  white-space: nowrap;
+}
+
+.skills-catalog-table tbody tr {
+  border-top: 1px solid var(--border);
+}
+
+.skills-catalog-table th[scope="row"] {
+  width: 100%;
+  min-width: 13rem;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.skills-catalog-name {
+  font-weight: 660;
+}
+
+.skills-catalog-muted {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.skills-catalog-description {
+  max-width: 55ch;
+  margin-top: var(--space);
+}
+
+.skills-catalog-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space);
+  margin-top: calc(2 * var(--space));
+}
+
+.skills-catalog-badges:empty {
+  display: none;
+}
+
+.skills-catalog-cell {
+  display: grid;
+  justify-items: start;
+  gap: var(--space);
+}
+
+.skills-catalog-activation {
+  display: flex;
+  align-items: center;
+  gap: calc(2 * var(--space));
+}
+
+.skills-catalog-table :is(.badge, .button) {
+  white-space: nowrap;
+}
+
+.skills-catalog-table [aria-disabled="true"] {
+  cursor: wait;
+}
+
+.skills-catalog-error {
+  color: var(--danger);
+}
+
+.skills-catalog-confirmation {
+  width: min(28rem, calc(100% - 1.5rem));
+}
+
+.skills-catalog-confirm-actions {
+  justify-content: flex-end;
+}
