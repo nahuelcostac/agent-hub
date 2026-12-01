@@ -13,6 +13,14 @@ import { AgentHubError } from "@agent-hub/contracts";
 export interface PathGuard {
   assertWritable(path: string): void;
   isWritable(path: string): boolean;
+  /** Check permission to create a missing parent of a writable root. */
+  canCreateAncestor(path: string, homeDir: string): boolean;
+}
+
+function isValidPath(path: string): boolean {
+  return (
+    isAbsolute(path) && !path.includes("\0") && !path.split(sep).includes("..")
+  );
 }
 
 function isWithin(root: string, path: string): boolean {
@@ -22,6 +30,10 @@ function isWithin(root: string, path: string): boolean {
     !fromRoot.startsWith(`..${sep}`) &&
     !isAbsolute(fromRoot)
   );
+}
+
+function isStrictAncestor(path: string, root: string): boolean {
+  return path !== root && isWithin(path, root);
 }
 
 /** Resolve the existing prefix and keep a missing suffix. Fail on dangling links. */
@@ -74,13 +86,17 @@ export function createPathGuard({
       ? undefined
       : resolveExistingPrefix(resolve(sandboxRoot));
 
+  function isProtected(logical: string, physical: string): boolean {
+    return protectedPaths.some(
+      (entry) =>
+        isWithin(entry.logical, logical) ||
+        isWithin(entry.physical, physical) ||
+        isWithin(resolveEntry(entry.logical), physical),
+    );
+  }
+
   function isWritable(path: string): boolean {
-    if (
-      !isAbsolute(path) ||
-      path.includes("\0") ||
-      path.split(sep).includes("..")
-    )
-      return false;
+    if (!isValidPath(path)) return false;
 
     const logical = resolve(path);
     try {
@@ -93,12 +109,7 @@ export function createPathGuard({
             isWithin(root.physical, physical),
         ) &&
         (sandbox === undefined || isWithin(sandbox, physical)) &&
-        !protectedPaths.some(
-          (entry) =>
-            isWithin(entry.logical, logical) ||
-            isWithin(entry.physical, physical) ||
-            isWithin(resolveEntry(entry.logical), physical),
-        )
+        !isProtected(logical, physical)
       );
     } catch {
       return false;
@@ -107,6 +118,29 @@ export function createPathGuard({
 
   return {
     isWritable,
+    canCreateAncestor(path, homeDir) {
+      if (!isValidPath(path) || !isValidPath(homeDir)) return false;
+      const logical = resolve(path);
+      const home = resolve(homeDir);
+      try {
+        const physical = resolveExistingPrefix(logical);
+        const physicalHome = resolveExistingPrefix(home);
+        return (
+          isStrictAncestor(physicalHome, physical) &&
+          (isWithin(home, logical) || isWithin(physicalHome, logical)) &&
+          (sandbox === undefined || isWithin(sandbox, physical)) &&
+          roots.some(
+            (root) =>
+              isStrictAncestor(physical, root.physical) &&
+              (isStrictAncestor(logical, root.logical) ||
+                isStrictAncestor(logical, root.physical)),
+          ) &&
+          !isProtected(logical, physical)
+        );
+      } catch {
+        return false;
+      }
+    },
     assertWritable(path) {
       if (!isWritable(path)) {
         throw new AgentHubError(

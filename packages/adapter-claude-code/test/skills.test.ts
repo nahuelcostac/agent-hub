@@ -1,6 +1,14 @@
+import { lstat, readlink } from "node:fs/promises";
 import { join } from "node:path";
 import { skillPresenceSchema } from "@agent-hub/contracts";
-import { createAdapterContext, createEnvironment } from "@agent-hub/core";
+import {
+  createAdapterContext,
+  createApplyEngine,
+  createBackupService,
+  createEnvironment,
+  createPathGuard,
+  createPlanStore,
+} from "@agent-hub/core";
 import {
   createSandbox,
   fixtures,
@@ -20,6 +28,40 @@ async function setup(fixture = fixtures.populatedHome) {
   const env = createEnvironment({ home: sandbox.home, env: sandbox.envVars });
   return { sandbox, adapter, ctx: createAdapterContext(env, adapter) };
 }
+
+test("installs a skill under a relocated configuration root with missing parents", async () => {
+  const { sandbox, adapter, ctx } = await setup({
+    name: "missing-relocated-parents",
+    env: { CLAUDE_CONFIG_DIR: "custom/claude" },
+    files: { "source/review/SKILL.md": skillMd("review") },
+  });
+  const { env, fs, paths } = ctx;
+  const targetDir = join(sandbox.home, "source", "review");
+  expect(
+    await adapter.skills.planInstall(ctx, { name: "review", targetDir }),
+  ).toEqual([]);
+  await expect(lstat(join(sandbox.home, "custom"))).rejects.toMatchObject({
+    code: "ENOENT",
+  });
+  const guard = createPathGuard({
+    writableRoots: paths.writableRoots,
+    neverTouch: paths.neverTouch,
+    sandboxRoot: env.homeDir,
+  });
+  const plan = createPlanStore().create({
+    changes: await fs.changes(),
+    operations: [],
+    diagnostics: [],
+  });
+
+  await createApplyEngine({
+    env,
+    guard,
+    backups: createBackupService(env),
+  }).apply(plan);
+
+  expect(await readlink(join(paths.skillsDir, "review"))).toBe(targetDir);
+});
 
 describe("Claude Code skill discovery", () => {
   test("lists a real directory and a link with their effective paths", async () => {
