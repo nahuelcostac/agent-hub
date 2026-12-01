@@ -5,8 +5,7 @@ import type {
   HarnessInfo,
 } from "@agent-hub/contracts";
 import * as Tooltip from "@radix-ui/react-tooltip";
-import { QueryClientContext } from "@tanstack/react-query";
-import { useContext, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
 import {
   useHarnesses,
@@ -17,7 +16,6 @@ import {
 } from "../../../api/hooks/index.js";
 import { ChangeReview } from "../../../components/change-review/index.js";
 import { Icon } from "../../../components/Icon.js";
-import { SectionPlaceholder } from "../../../components/SectionPlaceholder.js";
 import { Badge } from "../../../components/ui/Badge.js";
 import { Button } from "../../../components/ui/Button.js";
 import { Card } from "../../../components/ui/Card.js";
@@ -521,16 +519,5 @@ function McpListView() {
 }
 
 export default function McpPage() {
-  const queryClient = useContext(QueryClientContext);
-  if (!queryClient) {
-    return (
-      <SectionPlaceholder
-        title={t("mcp")}
-        emptyTitle={t("mcpEmptyTitle")}
-        description={t("mcpEmptyDescription")}
-        icon="mcp"
-      />
-    );
-  }
   return <McpListView />;
 }

@@ -69,7 +69,7 @@ test("navigates between all four sections and marks the current page", async () 
 
   for (const [page, emptyTitle] of [
     ["Skills", null],
-    ["MCP servers", "No MCP servers to show"],
+    ["MCP servers", null],
     ["Changes & backups", "No changes or backups to show"],
     ["Dashboard", "No coding tools to show"],
   ] as const) {
