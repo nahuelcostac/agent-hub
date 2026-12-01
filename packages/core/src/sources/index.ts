@@ -1,4 +1,5 @@
 export { discoverSkills } from "./discover.js";
+export { inspectGithubSource, parseGithubSource } from "./github.js";
 export {
   createSkillSourceResolver,
   type SkillSourceResolver,
