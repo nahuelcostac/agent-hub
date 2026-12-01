@@ -341,6 +341,8 @@ export interface PlanStore {
 export interface PathGuard {
   assertWritable(path: string): void;           // lanza PATH_FORBIDDEN
   isWritable(path: string): boolean;
+  /** Solo crear (mkdir) un ancestro estricto de una raíz escribible, bajo el HOME/sandbox y fuera de neverTouch (#84). */
+  canCreateAncestor(path: string, homeDir: string): boolean;
 }
 
 // ---------- backups ----------
