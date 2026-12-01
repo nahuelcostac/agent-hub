@@ -11,8 +11,9 @@
     "./testing": "./dist/testing/index.js"
   },
   "dependencies": {
+    "@agent-hub/config-io": "workspace:*",
     "@agent-hub/contracts": "workspace:*",
-    "@agent-hub/config-io": "workspace:*"
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@agent-hub/testkit": "workspace:*",
