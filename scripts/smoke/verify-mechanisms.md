@@ -4,6 +4,20 @@ Procedimiento reproducible y 100 % aislado (HOME sandbox, sin credenciales reale
 
 > **Última verificación:** 2026-11-30 · `claude` **2.1.332 (Claude Code)** · `codex` **codex-cli 0.166.0** · macOS.
 
+## Prueba de humo automática
+
+Ejecuta estos comandos desde la raíz del repositorio:
+
+```bash
+pnpm install --frozen-lockfile
+pnpm build
+pnpm smoke
+```
+
+La prueba usa los adaptadores compilados y `ApplyEngine` en un HOME temporal. Comprueba con los binarios reales la instalación, desactivación y reactivación de una skill, y la carga de configuraciones MCP stdio y HTTP. Codex también valida la desactivación de los dos servidores y la carga con `--strict-config`. La prueba requiere acceso a `127.0.0.1` para el stub HTTP local y se ejecuta bajo demanda, fuera de CI.
+
+El informe indica qué binarios se ejecutaron y sus versiones. Omite los que falten en `PATH` y devuelve un código distinto de cero si falla una comprobación. Al terminar compara los `mtime` de los dos ficheros de configuración del HOME real y elimina el sandbox.
+
 ## Requisitos y reglas de seguridad
 
 - **Nunca** ejecutar estos comandos sin aislar `HOME`, `CLAUDE_CONFIG_DIR` y `CODEX_HOME`.

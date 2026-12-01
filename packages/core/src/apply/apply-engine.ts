@@ -1,4 +1,4 @@
-import { constants } from "node:fs";
+import { constants, lstatSync, type Stats } from "node:fs";
 import {
   chmod,
   lchmod,
@@ -17,7 +17,10 @@ import {
   type ChangePlan,
   type FileChange,
 } from "@agent-hub/contracts";
-import type { RollbackBackupService } from "../backup/backup-service.js";
+import type {
+  RollbackBackupService,
+  SnapshotEntry,
+} from "../backup/backup-service.js";
 import {
   createPathGuard,
   type Environment,
@@ -160,17 +163,25 @@ async function rollback(
   backupId: string,
   backups: RollbackBackupService,
   touched: Set<string>,
+  createdAncestors: Map<string, Stats>,
   check: (path: string) => void,
+  checkAncestor: (path: string) => void,
 ) {
-  const originals = await backups.readSnapshot(backupId, touched);
+  const originals = touched.size
+    ? await backups.readSnapshot(backupId, touched)
+    : new Map<string, SnapshotEntry>();
   const topDown = [...touched].sort(comparePath);
   const bottomUp = [...topDown].reverse();
   const parents = new Set(topDown.map(dirname));
   const unchangedLinks = new Set<string>();
   const failures: { path: string; error: unknown }[] = [];
-  async function restore(path: string, operation: () => Promise<void>) {
+  async function restore(
+    path: string,
+    operation: () => Promise<void>,
+    checkPath = check,
+  ) {
     try {
-      check(path);
+      checkPath(path);
       await operation();
     } catch (error) {
       failures.push({ path, error });
@@ -243,6 +254,23 @@ async function rollback(
     if (original?.kind === "dir")
       await restore(path, () => chmod(path, original.mode));
   }
+  // These ancestors are outside the write allowlist. Only remove empty
+  // directories created by this apply, after rolling back their contents.
+  for (const [path, created] of [...createdAncestors].reverse()) {
+    await restore(
+      path,
+      async () => {
+        const current = lstatSync(path, { throwIfNoEntry: false });
+        if (
+          current?.isDirectory() &&
+          current.dev === created.dev &&
+          current.ino === created.ino
+        )
+          await rmdir(path);
+      },
+      checkAncestor,
+    );
+  }
   if (failures.length)
     throw new AgentHubError(
       "INTERNAL",
@@ -284,13 +312,36 @@ export function createApplyEngine({
     boundary.assertWritable(path);
   }
 
-  function checkDestination(path: string) {
-    check(path);
+  function checkCanonicalParent(path: string) {
     if (physicalPath(dirname(path)) !== dirname(path))
       throw new AgentHubError(
         "PATH_FORBIDDEN",
         "The destination parent has changed.",
       );
+  }
+
+  function checkDestination(path: string) {
+    check(path);
+    checkCanonicalParent(path);
+  }
+
+  function checkAncestorDestination(path: string) {
+    if (!guard.canCreateAncestor(path, env.homeDir))
+      throw new AgentHubError(
+        "PATH_FORBIDDEN",
+        `Cannot create a parent directory at: ${path}`,
+      );
+    boundary.assertWritable(path);
+    checkCanonicalParent(path);
+  }
+
+  function checkDirectoryCreation(path: string): boolean {
+    if (guard.isWritable(path)) {
+      checkDestination(path);
+      return true;
+    }
+    checkAncestorDestination(path);
+    return false;
   }
 
   async function apply(plan: ChangePlan, reason: string): Promise<ApplyResult> {
@@ -332,8 +383,8 @@ export function createApplyEngine({
         !diskEntry(parent);
         parent = dirname(parent)
       ) {
-        check(parent);
-        if (!within(parent, backupRoot)) paths.add(parent);
+        if (checkDirectoryCreation(parent) && !within(parent, backupRoot))
+          paths.add(parent);
       }
       if (
         (write.kind === "create" || write.kind === "modify") &&
@@ -397,6 +448,7 @@ export function createApplyEngine({
     );
 
     const touched = new Set<string>();
+    const createdAncestors = new Map<string, Stats>();
     const copyModes = new Map<string, number>();
     async function mutate(path: string, operation: () => Promise<unknown>) {
       checkDestination(path);
@@ -414,7 +466,16 @@ export function createApplyEngine({
           { details: { path } },
         );
       await ensureDirectory(dirname(path));
-      await mutate(path, () => fs.mkdir(path, { mode: 0o700 }));
+      const writable = checkDirectoryCreation(path);
+      await fs.mkdir(path, {
+        mode: within(agentHubHome, path) ? 0o700 : 0o755,
+      });
+      if (writable) {
+        touched.add(path);
+      } else {
+        const created = lstatSync(path, { throwIfNoEntry: false });
+        if (created?.isDirectory()) createdAncestors.set(path, created);
+      }
     }
 
     async function removeTree(root: DiskNode): Promise<void> {
@@ -511,9 +572,16 @@ export function createApplyEngine({
         if (mode !== undefined) await mutate(path, () => fs.chmod(path, mode));
       }
     } catch (error) {
-      if (touched.size) {
+      if (touched.size || createdAncestors.size) {
         try {
-          await rollback(backupId, backups, touched, checkDestination);
+          await rollback(
+            backupId,
+            backups,
+            touched,
+            createdAncestors,
+            checkDestination,
+            checkAncestorDestination,
+          );
         } catch (rollbackError) {
           throw new AgentHubError(
             "INTERNAL",
