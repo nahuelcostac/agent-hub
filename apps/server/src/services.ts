@@ -4,16 +4,20 @@ import {
   createAdapterContext,
   createApplyEngine,
   createBackupService,
+  createCatalogService,
   createMemoryPlanningFs,
   createPathGuard,
   createPlanningFs,
   createPlanStore,
   createRegistry,
+  createSkillService,
+  createSkillSourceResolver,
+  createSourceStaging,
   type Environment,
   type HarnessAdapter,
   type PlanningFs,
 } from "@agent-hub/core";
-import { adapters } from "./adapters.js";
+import { registeredAdapters } from "./adapters.js";
 import { toPlanDto } from "./plan-dto.js";
 
 export type ServerServices = ReturnType<typeof createServerServices>;
@@ -22,11 +26,13 @@ export type ServerServices = ReturnType<typeof createServerServices>;
 export function createServerServices(
   environment: Environment,
   {
-    harnesses = adapters,
+    harnesses = registeredAdapters,
     planStore = createPlanStore(),
+    staging = createSourceStaging(),
   }: {
     harnesses?: readonly HarnessAdapter[];
     planStore?: ReturnType<typeof createPlanStore>;
+    staging?: ReturnType<typeof createSourceStaging>;
   } = {},
 ) {
   const paths = harnesses.map((adapter) => adapter.resolvePaths(environment));
@@ -131,5 +137,18 @@ export function createServerServices(
         });
       },
     },
+    catalog: createCatalogService({
+      env: environment,
+      adapters: harnesses,
+      registry,
+    }),
+    skills: createSkillService({
+      env: environment,
+      adapters: harnesses,
+      registry,
+      resolver: createSkillSourceResolver({ env: environment }),
+      planStore,
+      staging,
+    }),
   };
 }
