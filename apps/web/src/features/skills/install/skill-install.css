@@ -1,0 +1,529 @@
+.skill-install {
+  display: grid;
+  min-width: 0;
+  gap: calc(5 * var(--space));
+}
+
+.skill-install-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(3 * var(--space));
+}
+
+.skill-install-header .page-title {
+  margin: 0;
+}
+
+.skill-install-stepper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(2 * var(--space));
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.skill-install-step {
+  flex: 1 1 8rem;
+}
+
+.skill-install-step-button {
+  display: flex;
+  width: 100%;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: calc(2 * var(--space));
+  padding: calc(2 * var(--space)) calc(3 * var(--space));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: var(--text-small);
+  font-weight: 600;
+  text-align: start;
+}
+
+.skill-install-step-button:hover:where(:enabled) {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.skill-install-step-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.skill-install-step-button[aria-current="step"] {
+  border-color: var(--accent);
+  background: var(--accent-surface);
+  color: var(--accent);
+  font-weight: 680;
+}
+
+.skill-install-step[data-state="completed"] .skill-install-step-button {
+  border-color: var(--control-border);
+  color: var(--text);
+}
+
+.skill-install-step-number {
+  display: grid;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--hover);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.skill-install-step-button[aria-current="step"] .skill-install-step-number,
+.skill-install-step[data-state="completed"] .skill-install-step-number {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.skill-install-panel {
+  display: grid;
+  gap: calc(5 * var(--space));
+  padding: calc(6 * var(--space));
+}
+
+.skill-install-panel-header {
+  display: grid;
+  gap: calc(2 * var(--space));
+}
+
+.skill-install-heading {
+  font-size: 1.25rem;
+  font-weight: 660;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.skill-install-description,
+.skill-install-hint {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.skill-install-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space);
+  padding: var(--space);
+  margin-bottom: calc(5 * var(--space));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--canvas);
+}
+
+.skill-install-tabs button {
+  min-height: 2.25rem;
+  padding: calc(1.5 * var(--space)) calc(3.5 * var(--space));
+  border-radius: calc(var(--radius-control) - 2px);
+  color: var(--muted);
+  font-size: var(--text-small);
+  font-weight: 640;
+}
+
+.skill-install-tabs button:hover:where(:enabled) {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.skill-install-tabs button[data-state="active"] {
+  background: var(--accent-surface);
+  color: var(--accent);
+}
+
+.skill-install-form {
+  display: grid;
+  gap: calc(5 * var(--space));
+}
+
+.skill-install-field {
+  display: grid;
+  gap: calc(1.5 * var(--space));
+}
+
+.skill-install-field label,
+.skill-install-mode-group legend,
+.skill-install-sublabel {
+  color: var(--text);
+  font-size: var(--text-small);
+  font-weight: 640;
+}
+
+.skill-install-field input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding-inline: calc(3 * var(--space));
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--text-body);
+}
+
+.skill-install-field input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.skill-install-field-error {
+  color: var(--danger);
+  font-size: var(--text-small);
+  font-weight: 560;
+}
+
+.skill-install-mode-group {
+  display: grid;
+  gap: calc(2.5 * var(--space));
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+
+.skill-install-mode-options {
+  display: grid;
+  gap: calc(3 * var(--space));
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+}
+
+.skill-install-mode-card {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(3 * var(--space));
+  padding: calc(4 * var(--space));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.skill-install-mode-card:hover {
+  background: var(--hover);
+}
+
+.skill-install-mode-card[data-selected="true"] {
+  border-color: var(--accent);
+  background: var(--accent-surface);
+}
+
+.skill-install-mode-card input {
+  margin-top: 0.25rem;
+  accent-color: var(--accent);
+}
+
+.skill-install-mode-text {
+  display: grid;
+  gap: var(--space);
+  font-size: var(--text-small);
+}
+
+.skill-install-mode-text strong {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.skill-install-mode-text span {
+  color: var(--muted);
+}
+
+.skill-install-actions,
+.skill-install-footer,
+.skill-install-selection-bar,
+.skill-install-selection-actions,
+.skill-install-source-meta,
+.skill-install-skill-badges,
+.skill-install-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(2.5 * var(--space));
+}
+
+.skill-install-footer {
+  justify-content: space-between;
+  padding-top: calc(4 * var(--space));
+  border-top: 1px solid var(--border);
+}
+
+.skill-install-error-wrap {
+  display: grid;
+  gap: calc(3 * var(--space));
+}
+
+.skill-install-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(3 * var(--space));
+  padding: calc(3.5 * var(--space)) calc(4 * var(--space));
+  border: 1px solid var(--warning);
+  border-radius: var(--radius-control);
+  background: var(--warning-surface);
+  color: var(--warning);
+  font-size: var(--text-small);
+  font-weight: 560;
+}
+
+.skill-install-warning-icon {
+  margin-top: 0.125rem;
+}
+
+.skill-install-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(3 * var(--space));
+  padding: calc(3 * var(--space)) calc(4 * var(--space));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--canvas);
+  font-size: var(--text-small);
+}
+
+.skill-install-source-meta code,
+.skill-install-skill-path code,
+.skill-install-files code,
+.skill-install-diagnostic-path code,
+.skill-install-harness-detail code,
+.skill-install-done-list code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+}
+
+.skill-install-meta-item {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.skill-install-selection-bar {
+  justify-content: space-between;
+}
+
+.skill-install-selection-count {
+  color: var(--muted);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.skill-install-skill-list,
+.skill-install-harness-list,
+.skill-install-files,
+.skill-install-diagnostics {
+  display: grid;
+  gap: calc(3 * var(--space));
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.skill-install-skill-card,
+.skill-install-harness-card {
+  display: grid;
+  gap: calc(2.5 * var(--space));
+  padding: calc(4 * var(--space));
+}
+
+.skill-install-skill-card[data-disabled="true"],
+.skill-install-harness-card[data-disabled="true"] {
+  background: var(--canvas);
+}
+
+.skill-install-skill-card[data-conflict="true"],
+.skill-install-skill-card[data-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.skill-install-skill-top,
+.skill-install-harness-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(2 * var(--space));
+}
+
+.skill-install-skill-check {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(2.5 * var(--space));
+  cursor: pointer;
+}
+
+.skill-install-skill-check:has(input:disabled) {
+  cursor: not-allowed;
+}
+
+.skill-install-skill-check input {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--accent);
+}
+
+.skill-install-skill-name {
+  font-weight: 660;
+}
+
+.skill-install-badge-invalid {
+  background: var(--danger-surface);
+  color: var(--danger);
+}
+
+.skill-install-badge-warning {
+  background: var(--warning-surface);
+  color: var(--warning);
+}
+
+.skill-install-skill-path {
+  color: var(--muted);
+}
+
+.skill-install-skill-description {
+  max-width: 65ch;
+  color: var(--text);
+  font-size: var(--text-small);
+}
+
+.skill-install-files-block,
+.skill-install-skill-details,
+.skill-install-diagnostics-block {
+  display: grid;
+  gap: calc(1.5 * var(--space));
+}
+
+.skill-install-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(1.5 * var(--space));
+}
+
+.skill-install-files li {
+  padding: calc(0.75 * var(--space)) calc(2 * var(--space));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--canvas);
+}
+
+.skill-install-files-toggle {
+  justify-self: start;
+  font-size: var(--text-small);
+}
+
+.skill-install-reason,
+.skill-install-diagnostics li {
+  padding: calc(2 * var(--space)) calc(3 * var(--space));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  font-size: var(--text-small);
+}
+
+.skill-install-reason[data-severity="error"],
+.skill-install-diagnostics li[data-severity="error"] {
+  border-color: var(--danger);
+  background: var(--danger-surface);
+  color: var(--danger);
+}
+
+.skill-install-diagnostics li[data-severity="warning"] {
+  border-color: var(--warning);
+  background: var(--warning-surface);
+  color: var(--warning);
+}
+
+.skill-install-diagnostics li strong {
+  display: block;
+  font-weight: 660;
+}
+
+.skill-install-diagnostic-path {
+  margin-top: var(--space);
+  opacity: 0.9;
+}
+
+.skill-install-harness-detail {
+  display: grid;
+  gap: var(--space);
+  padding-inline-start: calc(6.5 * var(--space));
+}
+
+.skill-install-docs-link {
+  justify-self: start;
+  font-size: var(--text-small);
+}
+
+.skill-install-summary {
+  display: grid;
+  gap: calc(2 * var(--space));
+  padding: calc(4 * var(--space));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--canvas);
+}
+
+.skill-install-summary-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(2 * var(--space));
+  font-size: var(--text-small);
+}
+
+.skill-install-done-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(3.5 * var(--space));
+}
+
+.skill-install-done-icon {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--accent-surface);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.skill-install-done-list {
+  display: grid;
+  gap: calc(3.5 * var(--space));
+  margin: 0;
+}
+
+.skill-install-done-list > div {
+  display: grid;
+  gap: var(--space);
+  padding-bottom: calc(3 * var(--space));
+  border-bottom: 1px solid var(--border);
+}
+
+.skill-install-done-list > div:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.skill-install-done-list dt {
+  color: var(--muted);
+  font-size: var(--text-small);
+  font-weight: 640;
+}
+
+.skill-install-done-list dd {
+  margin: 0;
+}
+
+.skill-install-done-backup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(2.5 * var(--space));
+}
