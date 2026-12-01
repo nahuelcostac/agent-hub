@@ -3,27 +3,16 @@ import type { Diagnostic } from "@agent-hub/contracts";
 import type { Environment, HarnessAdapter } from "@agent-hub/core";
 import { codexMcp } from "./mcp.js";
 import { resolvePaths } from "./paths.js";
+import { codexSkills } from "./skills.js";
 
 const id = "codex";
 const displayName = "Codex";
 const docsUrl = "https://developers.openai.com/codex";
 const versionTimeoutMs = 3_000;
 const capabilities: HarnessAdapter["capabilities"] = {
-  skills: { install: false, toggle: false },
+  skills: { install: true, toggle: true },
   mcp: { transports: ["stdio", "http"], disableInPlace: true },
 };
-
-// TODO(#16): Implement Codex skill listing and plans.
-async function skillsNotImplemented(): Promise<Diagnostic[]> {
-  return [
-    {
-      code: "NOT_IMPLEMENTED",
-      severity: "warning",
-      harnessId: id,
-      message: "Codex skill management is not available yet.",
-    },
-  ];
-}
 
 async function detect(env: Environment) {
   const { configRoot, files, skillsDir } = resolvePaths(env);
@@ -114,14 +103,7 @@ export function createCodexAdapter(): HarnessAdapter {
     capabilities,
     resolvePaths,
     detect,
-    skills: {
-      async list() {
-        return [];
-      },
-      planInstall: skillsNotImplemented,
-      planUninstall: skillsNotImplemented,
-      planSetEnabled: skillsNotImplemented,
-    },
+    skills: codexSkills,
     mcp: codexMcp,
   };
 }
