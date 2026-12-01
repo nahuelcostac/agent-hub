@@ -12,11 +12,10 @@ import {
 } from "@agent-hub/core";
 import {
   createSandbox,
-  fakeBinaries,
   fixtures,
   type SandboxFixture,
 } from "@agent-hub/testkit";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import {
   CLAUDE_CODE_ID,
   createClaudeCodeAdapter,
@@ -125,15 +124,17 @@ describe("resolvePaths and PathGuard boundaries", () => {
   });
 });
 
-describe("adapter metadata, detect, and #14 skill stubs", () => {
-  test("reports expected capabilities and basic detect output", async () => {
+describe("adapter metadata and detection", () => {
+  test("reports capabilities and finds the CLI version", async () => {
     const sandbox = await createSandbox(fixtures.emptyHome);
     try {
       const adapter = createClaudeCodeAdapter();
       expect(adapter.capabilities).toEqual({
-        skills: { install: false, toggle: false },
+        skills: { install: true, toggle: true },
         mcp: { transports: ["stdio", "http"], disableInPlace: false },
       });
+      expect(adapter.verifiedAgainst).toBe("Claude Code 2.1.332");
+      expect(adapter.docsUrl).toBe("https://code.claude.com/docs/en/overview");
 
       const emptyEnv = createEnvironment({
         home: sandbox.home,
@@ -147,14 +148,18 @@ describe("adapter metadata, detect, and #14 skill stubs", () => {
       expect(missingInfo.binaryPath).toBeUndefined();
       expect(missingInfo.version).toBeUndefined();
 
-      const fake = fakeBinaries({
-        claude: { version: "2.1.332 (Claude Code)" },
-      });
+      const binaryPath = join(sandbox.home, "bin", "claude");
+      const which = vi.fn(async () => binaryPath);
+      const exec = vi.fn(async () => ({
+        code: 0,
+        stdout: "2.1.332 (Claude Code)\n",
+        stderr: "",
+      }));
       const installedEnv = createEnvironment({
         home: sandbox.home,
         env: sandbox.envVars,
-        which: fake.which,
-        exec: fake.exec,
+        which,
+        exec,
       });
       const installedInfo = harnessInfoSchema.parse(
         await adapter.detect(installedEnv),
@@ -164,27 +169,13 @@ describe("adapter metadata, detect, and #14 skill stubs", () => {
         displayName: "Claude Code",
         installed: true,
         version: "2.1.332 (Claude Code)",
-        binaryPath: expect.stringContaining("claude"),
+        binaryPath,
+        diagnostics: [],
       });
-
-      const ctx = createAdapterContext(emptyEnv, adapter);
-      expect(await adapter.skills.list(ctx)).toEqual([]);
-      for (const diagnostics of [
-        await adapter.skills.planInstall(ctx, {
-          name: "demo",
-          targetDir: join(sandbox.home, "demo"),
-        }),
-        await adapter.skills.planUninstall(ctx, "demo"),
-        await adapter.skills.planSetEnabled(ctx, "demo", false),
-      ]) {
-        expect(diagnostics).toEqual([
-          expect.objectContaining({
-            code: "NOT_IMPLEMENTED",
-            severity: "warning",
-            harnessId: CLAUDE_CODE_ID,
-          }),
-        ]);
-      }
+      expect(which).toHaveBeenCalledWith("claude");
+      expect(exec).toHaveBeenCalledWith(binaryPath, ["--version"], {
+        timeoutMs: 3000,
+      });
     } finally {
       await sandbox.cleanup();
     }
