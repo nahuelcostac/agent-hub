@@ -1,6 +1,14 @@
-import { writeFile } from "node:fs/promises";
+import { lstat, readlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { createAdapterContext, createEnvironment } from "@agent-hub/core";
+import {
+  type AdapterContext,
+  createAdapterContext,
+  createApplyEngine,
+  createBackupService,
+  createEnvironment,
+  createPathGuard,
+  createPlanStore,
+} from "@agent-hub/core";
 import {
   createSandbox,
   populatedHome,
@@ -42,6 +50,65 @@ async function setup(fixture: SandboxFixture) {
 function pathRule(path: string, enabled: boolean) {
   return `[[skills.config]]\npath = ${JSON.stringify(path)}\nenabled = ${enabled}\n`;
 }
+
+async function applyChanges({ env, fs, paths }: AdapterContext) {
+  const guard = createPathGuard({
+    writableRoots: paths.writableRoots,
+    neverTouch: paths.neverTouch,
+    sandboxRoot: env.homeDir,
+  });
+  const plan = createPlanStore().create({
+    changes: await fs.changes(),
+    operations: [],
+    diagnostics: [],
+  });
+  await createApplyEngine({
+    env,
+    guard,
+    backups: createBackupService(env),
+  }).apply(plan);
+}
+
+test("installs a skill when .agents does not exist", async () => {
+  const { box, ctx, freshContext } = await setup({
+    name: "no-agents-dir",
+    files: { [`${sourceDir}/SKILL.md`]: skillMd },
+  });
+  const targetDir = join(box.home, sourceDir);
+  expect(await adapter.skills.planInstall(ctx, { name, targetDir })).toEqual(
+    [],
+  );
+  await expect(lstat(join(box.home, ".agents"))).rejects.toMatchObject({
+    code: "ENOENT",
+  });
+
+  await applyChanges(ctx);
+
+  expect(await readlink(join(box.home, installedDir))).toBe(targetDir);
+  expect(await adapter.skills.list(freshContext())).toEqual([
+    expect.objectContaining({ name, state: "enabled" }),
+  ]);
+});
+
+test("disables a skill when .codex does not exist", async () => {
+  const { box, ctx, freshContext } = await setup({
+    name: "no-codex-dir",
+    files: { [`${installedDir}/SKILL.md`]: skillMd },
+  });
+  expect(await adapter.skills.planSetEnabled(ctx, name, false)).toEqual([]);
+  await expect(lstat(join(box.home, ".codex"))).rejects.toMatchObject({
+    code: "ENOENT",
+  });
+
+  await applyChanges(ctx);
+
+  expect(await box.read(config)).toBe(
+    pathRule(join(box.home, installedDir, "SKILL.md"), false),
+  );
+  expect(await adapter.skills.list(freshContext())).toEqual([
+    expect.objectContaining({ name, state: "disabled" }),
+  ]);
+});
 
 const disableByName =
   '[[skills.config]]\nname = "code-review"\nenabled = false\n';
