@@ -378,6 +378,8 @@ async function setupEnv(opts?: {
 
 describe("SkillService integration", () => {
   it("installs 2 skills from a local source into 2 harnesses, toggles cleanly, and uninstalls back to pre-install state", async () => {
+    // Real clock base: the ApplyEngine checks plan expiry with Date.now().
+    const installedAtMs = Date.now();
     const initialSettings = '{\n  "theme": "dark"\n}\n';
     const ctx = await setupEnv({
       files: {
@@ -394,7 +396,7 @@ describe("SkillService integration", () => {
         ),
         "local-repo/skills/code-review/nested/rules.md": "Always test.",
       },
-      now: () => Date.parse("2026-12-01T12:00:00.000Z"),
+      now: () => installedAtMs,
     });
 
     const repoPath = join(ctx.box.home, "local-repo");
@@ -518,7 +520,9 @@ describe("SkillService integration", () => {
     expect(regData.skills["code-review"]?.contentHash).toBe(
       await computeTreeHash(reviewStore),
     );
-    expect(regData.skills.pdf?.installedAt).toBe("2026-12-01T12:00:00.000Z");
+    expect(regData.skills.pdf?.installedAt).toBe(
+      new Date(installedAtMs).toISOString(),
+    );
 
     // Toggle off and back on in Codex → settings file returns to exact original bytes.
     const disablePlan = changePlanSchema.parse(
@@ -1074,7 +1078,8 @@ describe("SkillService integration", () => {
   });
 
   it("handles GitHub sources, rejects link mode for GitHub, and validates expired/unknown inputs", async () => {
-    let clock = Date.parse("2026-12-01T12:00:00.000Z");
+    // Real clock base: the ApplyEngine checks plan expiry with Date.now().
+    let clock = Date.now();
     let githubStagingDir = "";
     const ctx = await setupEnv({
       now: () => clock,
