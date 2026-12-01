@@ -1,5 +1,15 @@
+import { messages as backupsMessages } from "../features/backups/messages.js";
+import { messages as dashboardMessages } from "../features/dashboard/messages.js";
+import { messages as mcpFormMessages } from "../features/mcp/form/messages.js";
+import { messages as mcpListMessages } from "../features/mcp/list/messages.js";
+import { messages as skillsCatalogMessages } from "../features/skills/catalog/messages.js";
+import { messages as skillDetailMessages } from "../features/skills/detail/messages.js";
+import { messages as skillInstallMessages } from "../features/skills/install/messages.js";
+
 export const en = {
   appName: "Agent Hub",
+  comingSoon: "Coming soon",
+  comingSoonDescription: "This screen is not available yet.",
   navigation: "Main navigation",
   skipToContent: "Skip to content",
   sandboxMode: "Sandbox mode",
@@ -89,6 +99,13 @@ export const en = {
   reviewCopySource: "Source directory",
   reviewShowMore: "Show more",
   reviewShowLess: "Show less",
+  ...dashboardMessages,
+  ...skillsCatalogMessages,
+  ...skillDetailMessages,
+  ...skillInstallMessages,
+  ...mcpListMessages,
+  ...mcpFormMessages,
+  ...backupsMessages,
 } as const;
 
 export type MessageKey = keyof typeof en;

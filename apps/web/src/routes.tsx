@@ -10,6 +10,13 @@ const SkillsPage = lazy(
   () => import("./features/skills/catalog/SkillsPage.js"),
 );
 const McpPage = lazy(() => import("./features/mcp/list/McpPage.js"));
+const SkillDetailPage = lazy(
+  () => import("./features/skills/detail/SkillDetailPage.js"),
+);
+const SkillInstallPage = lazy(
+  () => import("./features/skills/install/SkillInstallPage.js"),
+);
+const McpFormPage = lazy(() => import("./features/mcp/form/McpFormPage.js"));
 const ChangesPage = lazy(() => import("./features/backups/ChangesPage.js"));
 const PlaygroundPage = import.meta.env.DEV
   ? lazy(() => import("./features/playground/PlaygroundPage.js"))
@@ -32,7 +39,11 @@ export function AppRoutes(props: AppShellProps) {
       <Route element={<AppShell {...props} />}>
         <Route index element={<DashboardPage />} />
         <Route path="skills" element={<SkillsPage />} />
+        <Route path="skills/install" element={<SkillInstallPage />} />
+        <Route path="skills/:name" element={<SkillDetailPage />} />
         <Route path="mcp" element={<McpPage />} />
+        <Route path="mcp/new" element={<McpFormPage />} />
+        <Route path="mcp/:name/edit" element={<McpFormPage />} />
         <Route path="changes" element={<ChangesPage />} />
         {PlaygroundPage && (
           <Route path="__playground" element={<PlaygroundPage />} />
