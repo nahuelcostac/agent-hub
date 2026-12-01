@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 
-type ButtonProps = ComponentProps<"button"> & {
+export type ButtonProps = ComponentProps<"button"> & {
   variant?: "primary" | "secondary";
 };
 

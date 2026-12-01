@@ -35,12 +35,18 @@ export const en = {
   playgroundControls: "Controls",
   playgroundFeedback: "Feedback",
   playgroundSwitch: "Example switch",
+  playgroundSecondaryAction: "Secondary action",
+  playgroundDisabledAction: "Disabled action",
   playgroundDialogAction: "Open example dialog",
   playgroundDialogTitle: "Example dialog",
   playgroundDialogDescription:
     "Press Escape or use the Close button to dismiss this dialog.",
   playgroundDialogTooltip: "Show a dialog example",
   playgroundClose: "Close",
+  playgroundEmptyTitle: "Nothing configured yet",
+  playgroundEmptyDescription:
+    "Empty states guide users when a list or section has no items.",
+  playgroundEmptyAction: "Add item",
   playgroundErrorTitle: "Could not load the example",
   playgroundErrorDescription: "Try again to reset the example.",
   playgroundReset: "Example reset",

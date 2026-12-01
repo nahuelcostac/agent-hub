@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Card } from "./Card.js";
 
-interface EmptyStateProps {
+export interface EmptyStateProps {
   title: string;
   description: string;
   icon?: ReactNode;

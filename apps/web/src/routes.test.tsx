@@ -8,16 +8,36 @@ import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { MemoryRouter } from "react-router";
 import { afterEach, expect, test, vi } from "vitest";
+import {
+  type SandboxStatus,
+  SandboxStatusContext,
+} from "./components/AppShell.js";
+import { t } from "./i18n/index.js";
 import { AppRoutes } from "./routes.js";
 
 afterEach(cleanup);
 
-function renderShell(path = "/") {
+function renderShell(
+  path = "/",
+  options: {
+    sandboxMode?: SandboxStatus;
+    contextSandboxMode?: SandboxStatus;
+  } = {},
+) {
   const onRefresh = vi.fn();
-  render(
+  const routes = (
     <MemoryRouter initialEntries={[path]}>
-      <AppRoutes sandboxMode onRefresh={onRefresh} />
-    </MemoryRouter>,
+      <AppRoutes sandboxMode={options.sandboxMode} onRefresh={onRefresh} />
+    </MemoryRouter>
+  );
+  render(
+    options.contextSandboxMode ? (
+      <SandboxStatusContext.Provider value={options.contextSandboxMode}>
+        {routes}
+      </SandboxStatusContext.Provider>
+    ) : (
+      routes
+    ),
   );
   return onRefresh;
 }
@@ -55,26 +75,96 @@ test("navigates between all four sections and marks the current page", async () 
   }
 });
 
-test("exposes the sandbox status and invokes refresh", async () => {
+test("renders not-found route with link back to dashboard", async () => {
+  const user = userEvent.setup();
+  renderShell("/does-not-exist");
+  const main = within(screen.getByRole("main"));
+
+  expect(
+    main.getByRole("heading", { level: 1, name: "Page not found" }),
+  ).toBeDefined();
+  await user.click(main.getByRole("link", { name: "Go to dashboard" }));
+  await main.findByRole("heading", { level: 1, name: "Dashboard" });
+});
+
+test("defaults sandbox indicator to Unknown until status is provided", async () => {
   const onRefresh = renderShell("/skills");
   await screen.findByRole("heading", { level: 1, name: "Skills" });
   const header = within(screen.getByRole("banner"));
+  const indicator = header.getByText("Sandbox mode");
 
-  expect(header.getByText("Sandbox mode").textContent).toContain("On");
+  expect(indicator.textContent).toContain("Unknown");
+  expect(indicator.getAttribute("data-status")).toBe("unknown");
   await userEvent.click(header.getByRole("button", { name: "Refresh" }));
   expect(onRefresh).toHaveBeenCalledOnce();
 });
 
-test("has no axe violations in the shell", async () => {
+test("exposes sandbox status from prop or context (on, off, override)", async () => {
+  renderShell("/", { sandboxMode: "on" });
+  await screen.findByRole("heading", { level: 1, name: "Dashboard" });
+  const onIndicator = within(screen.getByRole("banner")).getByText(
+    "Sandbox mode",
+  );
+  expect(onIndicator.textContent).toContain("On");
+  expect(onIndicator.getAttribute("data-status")).toBe("on");
+  cleanup();
+
+  renderShell("/", { sandboxMode: "off" });
+  await screen.findByRole("heading", { level: 1, name: "Dashboard" });
+  const offIndicator = within(screen.getByRole("banner")).getByText(
+    "Sandbox mode",
+  );
+  expect(offIndicator.textContent).toContain("Off");
+  expect(offIndicator.getAttribute("data-status")).toBe("off");
+  cleanup();
+
+  renderShell("/", { contextSandboxMode: "on" });
+  await screen.findByRole("heading", { level: 1, name: "Dashboard" });
+  const ctxIndicator = within(screen.getByRole("banner")).getByText(
+    "Sandbox mode",
+  );
+  expect(ctxIndicator.textContent).toContain("On");
+  expect(ctxIndicator.getAttribute("data-status")).toBe("on");
+  cleanup();
+
+  renderShell("/", { contextSandboxMode: "on", sandboxMode: "off" });
+  await screen.findByRole("heading", { level: 1, name: "Dashboard" });
+  const overrideIndicator = within(screen.getByRole("banner")).getByText(
+    "Sandbox mode",
+  );
+  expect(overrideIndicator.textContent).toContain("Off");
+  expect(overrideIndicator.getAttribute("data-status")).toBe("off");
+});
+
+test("has no axe violations in the shell and playground", async () => {
   document.documentElement.lang = "en";
   document.title = "Agent Hub";
   renderShell();
   await screen.findByRole("heading", { level: 1, name: "Dashboard" });
 
-  const results = await axe.run(document, {
+  const shellResults = await axe.run(document, {
     rules: { "color-contrast": { enabled: false } },
   });
-  expect(results.violations).toEqual([]);
+  expect(shellResults.violations).toEqual([]);
+  cleanup();
+
+  const user = userEvent.setup();
+  renderShell("/__playground", { sandboxMode: "on" });
+  await screen.findByRole("heading", {
+    level: 1,
+    name: "Component playground",
+  });
+
+  const controlsResults = await axe.run(document, {
+    rules: { "color-contrast": { enabled: false } },
+  });
+  expect(controlsResults.violations).toEqual([]);
+
+  await user.click(screen.getByRole("tab", { name: "Feedback" }));
+  const feedbackResults = await axe.run(document, {
+    rules: { "color-contrast": { enabled: false } },
+  });
+  expect(feedbackResults.violations).toEqual([]);
 });
 
 test("defines both system themes and uses tokens on the shell surfaces", () => {
@@ -130,6 +220,15 @@ test("shows the base components and supports keyboard interaction in the playgro
     expect(screen.getByText(label)).toBeDefined();
   }
 
+  expect(
+    screen.getByRole("button", { name: "Secondary action" }),
+  ).toBeDefined();
+  expect(
+    screen
+      .getByRole("button", { name: "Disabled action" })
+      .hasAttribute("disabled"),
+  ).toBe(true);
+
   const toggle = screen.getByRole("switch", {
     name: "Example switch",
     checked: false,
@@ -154,10 +253,22 @@ test("shows the base components and supports keyboard interaction in the playgro
   expect(
     screen.getByRole("tab", { name: "Feedback", selected: true }),
   ).toBeDefined();
+  expect(
+    screen.getByRole("heading", { level: 2, name: "Nothing configured yet" }),
+  ).toBeDefined();
+  expect(screen.getByRole("button", { name: "Add item" })).toBeDefined();
   expect(screen.getByRole("alert").textContent).toContain(
     "Could not load the example",
   );
   expect(screen.getByRole("status").textContent).toBe("Loading…");
   await user.click(screen.getByRole("button", { name: "Try again" }));
   expect(screen.getByText("Example reset")).toBeDefined();
+});
+
+test("defaults i18n strings to English and falls back when a locale is partial", () => {
+  expect(t("dashboard")).toBe("Dashboard");
+  expect(t("sandboxUnknown")).toBe("Unknown");
+  expect(t("dashboard", "es")).toBe("Panel de control");
+  expect(t("sandboxUnknown", "es")).toBe("Desconocido");
+  expect(t("statusConflict", "es")).toBe("Conflict");
 });

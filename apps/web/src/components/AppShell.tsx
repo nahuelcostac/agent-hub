@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef } from "react";
+import { createContext, Suspense, useContext, useEffect, useRef } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
 import type { MessageKey } from "../i18n/en.js";
 import { t } from "../i18n/index.js";
@@ -13,14 +13,18 @@ const sections = [
   { path: "/changes", name: "changes" },
 ] as const;
 
+export type SandboxStatus = "unknown" | "on" | "off";
+
+export const SandboxStatusContext = createContext<SandboxStatus>("unknown");
+
 const sandboxLabels = {
-  true: "sandboxOn",
-  false: "sandboxOff",
-  undefined: "sandboxUnknown",
-} as const satisfies Record<string, MessageKey>;
+  unknown: "sandboxUnknown",
+  on: "sandboxOn",
+  off: "sandboxOff",
+} as const satisfies Record<SandboxStatus, MessageKey>;
 
 export interface AppShellProps {
-  sandboxMode?: boolean;
+  sandboxMode?: SandboxStatus;
   onRefresh?: () => void;
 }
 
@@ -32,6 +36,8 @@ export function AppShell({
   sandboxMode,
   onRefresh = refreshPage,
 }: AppShellProps) {
+  const contextSandboxMode = useContext(SandboxStatusContext);
+  const resolvedSandboxMode = sandboxMode ?? contextSandboxMode;
   const { pathname } = useLocation();
   const previousPath = useRef(pathname);
   const main = useRef<HTMLElement>(null);
@@ -59,7 +65,7 @@ export function AppShell({
           <ul>
             {sections.map(({ path, name }) => (
               <li key={path}>
-                <NavLink className="nav-link" to={path}>
+                <NavLink className="nav-link" end={path === "/"} to={path}>
                   <Icon name={name} />
                   {t(name)}
                 </NavLink>
@@ -69,8 +75,9 @@ export function AppShell({
         </nav>
       </aside>
       <header className="app-header">
-        <div className="sandbox-indicator" data-active={sandboxMode}>
-          {t("sandboxMode")} <span>{t(sandboxLabels[`${sandboxMode}`])}</span>
+        <div className="sandbox-indicator" data-status={resolvedSandboxMode}>
+          {t("sandboxMode")}{" "}
+          <span>{t(sandboxLabels[resolvedSandboxMode])}</span>
         </div>
         <Button onClick={onRefresh} variant="secondary">
           <Icon name="refresh" />

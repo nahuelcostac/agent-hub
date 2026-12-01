@@ -11,9 +11,17 @@ const statusLabels = {
 
 export type BadgeStatus = keyof typeof statusLabels;
 
-export function Badge({ status }: { status: BadgeStatus }) {
+export interface BadgeProps {
+  status: BadgeStatus;
+  className?: string;
+}
+
+export function Badge({ status, className }: BadgeProps) {
   return (
-    <span className="badge" data-status={status}>
+    <span
+      className={className ? `badge ${className}` : "badge"}
+      data-status={status}
+    >
       {t(statusLabels[status])}
     </span>
   );

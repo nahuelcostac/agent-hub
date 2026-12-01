@@ -1,7 +1,7 @@
 import * as RadixSwitch from "@radix-ui/react-switch";
 import type { ComponentProps } from "react";
 
-type SwitchProps = ComponentProps<typeof RadixSwitch.Root> & {
+export type SwitchProps = ComponentProps<typeof RadixSwitch.Root> & {
   "aria-label": string;
 };
 

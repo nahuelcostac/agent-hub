@@ -3,7 +3,7 @@ import { Icon } from "../Icon.js";
 import { Button } from "./Button.js";
 import { Card } from "./Card.js";
 
-interface ErrorStateProps {
+export interface ErrorStateProps {
   title: string;
   description: string;
   onRetry?: () => void;

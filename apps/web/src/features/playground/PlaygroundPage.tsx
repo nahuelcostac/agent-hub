@@ -2,9 +2,11 @@ import * as Dialog from "@radix-ui/react-dialog";
 import * as Tabs from "@radix-ui/react-tabs";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { useState } from "react";
+import { Icon } from "../../components/Icon.js";
 import { Badge, type BadgeStatus } from "../../components/ui/Badge.js";
 import { Button } from "../../components/ui/Button.js";
 import { Card } from "../../components/ui/Card.js";
+import { EmptyState } from "../../components/ui/EmptyState.js";
 import { ErrorState } from "../../components/ui/ErrorState.js";
 import { Spinner } from "../../components/ui/Spinner.js";
 import { Switch } from "../../components/ui/Switch.js";
@@ -55,6 +57,10 @@ export default function PlaygroundPage() {
                   {t("playgroundSwitch")}
                 </label>
               </div>
+              <Button variant="secondary">
+                {t("playgroundSecondaryAction")}
+              </Button>
+              <Button disabled>{t("playgroundDisabledAction")}</Button>
               <Dialog.Root>
                 <Tooltip.Provider>
                   <Tooltip.Root>
@@ -94,6 +100,14 @@ export default function PlaygroundPage() {
           </Card>
         </Tabs.Content>
         <Tabs.Content value="feedback" className="grid gap-4">
+          <EmptyState
+            title={t("playgroundEmptyTitle")}
+            description={t("playgroundEmptyDescription")}
+            icon={<Icon name="skills" />}
+            action={
+              <Button variant="secondary">{t("playgroundEmptyAction")}</Button>
+            }
+          />
           {exampleReset ? (
             <Card className="playground-card" role="status">
               {t("playgroundReset")}

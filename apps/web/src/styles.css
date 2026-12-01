@@ -192,7 +192,7 @@ button:not(:disabled) {
   font-weight: 650;
 }
 
-.sandbox-indicator[data-active="true"] span {
+.sandbox-indicator[data-status="on"] span {
   background: var(--warning-surface);
   color: var(--warning);
 }
@@ -274,6 +274,7 @@ button:not(:disabled) {
 
 .switch:disabled {
   opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .switch-thumb {
