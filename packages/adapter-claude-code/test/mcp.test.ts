@@ -82,6 +82,21 @@ describe("resolvePaths and PathGuard boundaries", () => {
     expect(paths.files.mcp).toBe("/virtual/home/.claude/.claude.json");
   });
 
+  test.each([
+    [undefined, "/virtual/sandbox/.claude.json"],
+    [".claude", "/virtual/sandbox/.claude/.claude.json"],
+  ])("resolves sandbox paths with CLAUDE_CONFIG_DIR=%s", (configDir, mcp) => {
+    const env = createEnvironment({
+      home: "/virtual/sandbox",
+      env: configDir === undefined ? {} : { CLAUDE_CONFIG_DIR: configDir },
+    });
+
+    expect(resolvePaths(env)).toMatchObject({
+      configRoot: "/virtual/sandbox/.claude",
+      files: { mcp, settings: "/virtual/sandbox/.claude/settings.json" },
+    });
+  });
+
   test("PathGuard allows mcp/settings writes and blocks neverTouch and sibling HOME files", async () => {
     const sandbox = await createSandbox(fixtures.claudeOnly);
     try {

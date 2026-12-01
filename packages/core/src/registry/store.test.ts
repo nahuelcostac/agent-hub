@@ -58,7 +58,7 @@ describe("storeDirFor and skill name validation", () => {
   test("builds absolute paths under $AGENT_HUB_HOME/skills for valid skill names", () => {
     const env = createEnvironment({
       home: "/virtual/home",
-      env: { AGENT_HUB_HOME: "/virtual/hub" },
+      env: { AGENT_HUB_HOME: "/virtual/home/hub" },
     });
 
     for (const name of [
@@ -69,7 +69,7 @@ describe("storeDirFor and skill name validation", () => {
       "0".repeat(64),
     ]) {
       const dir = storeDirFor(env, name);
-      expect(dir).toBe(`/virtual/hub/skills/${name}`);
+      expect(dir).toBe(`/virtual/home/hub/skills/${name}`);
       expect(isUnderDir(env.agentHubHome, dir)).toBe(true);
     }
   });

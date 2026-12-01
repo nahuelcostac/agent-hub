@@ -21,8 +21,7 @@ export interface Environment {
 function sandboxConfigDir(
   home: string,
   configured: string | undefined,
-  fallback: string,
-): string {
+): string | undefined {
   if (configured) {
     const candidate = resolve(home, configured);
     const fromHome = relative(home, candidate);
@@ -34,7 +33,7 @@ function sandboxConfigDir(
       return candidate;
     }
   }
-  return join(home, fallback);
+  return undefined;
 }
 
 export function createEnvironment(
@@ -47,22 +46,20 @@ export function createEnvironment(
 ): Environment {
   const values = { ...(opts.env ?? process.env) };
   const homeDir = resolve(opts.home ?? values.HOME ?? homedir());
-  const agentHubHome = resolve(
-    values.AGENT_HUB_HOME ?? join(homeDir, ".agent-hub"),
-  );
   const sandbox = opts.home !== undefined;
 
   if (sandbox) {
     values.HOME = homeDir;
-    values.AGENT_HUB_HOME = agentHubHome;
-    values.CLAUDE_CONFIG_DIR = sandboxConfigDir(
-      homeDir,
-      values.CLAUDE_CONFIG_DIR,
-      ".claude",
-    );
-    values.CODEX_HOME = sandboxConfigDir(homeDir, values.CODEX_HOME, ".codex");
+    for (const key of ["CLAUDE_CONFIG_DIR", "CODEX_HOME", "AGENT_HUB_HOME"]) {
+      const directory = sandboxConfigDir(homeDir, values[key]);
+      if (directory === undefined) delete values[key];
+      else values[key] = directory;
+    }
   }
 
+  const agentHubHome = resolve(
+    values.AGENT_HUB_HOME ?? join(homeDir, ".agent-hub"),
+  );
   const env = Object.freeze(values);
   const which: Environment["which"] = async (bin) => {
     if (!bin) return null;

@@ -4,6 +4,7 @@ import { createEnvironment } from "@agent-hub/core";
 import { createSandbox } from "@agent-hub/testkit";
 import { describe, expect, it } from "vitest";
 import { listenOnLoopback, parseCliArgs } from "./cli.js";
+import { createServerServices } from "./services.js";
 
 describe("CLI arguments", () => {
   it("uses the default port and opens the browser by default", () => {
@@ -48,12 +49,12 @@ describe("CLI arguments", () => {
 
 it("binds to 127.0.0.1 and retries with the next free port", async () => {
   const sandbox = await createSandbox();
-  const services = {
-    environment: createEnvironment({
+  const services = createServerServices(
+    createEnvironment({
       home: sandbox.home,
       env: sandbox.envVars,
     }),
-  };
+  );
   const token = "test-token";
   try {
     const first = await listenOnLoopback(services, token, 0);
