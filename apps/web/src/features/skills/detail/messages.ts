@@ -1,3 +1,60 @@
 // UI strings for this feature (English). Keys must be unique across the app;
 // prefix them with "skillDetail". Merged into the catalog by src/i18n/en.ts.
-export const messages = {} as const;
+export const messages = {
+  skillDetailBackToCatalog: "Back to skills",
+  skillDetailHeading: "Skill details",
+  skillDetailUpdateAvailable: "Update available",
+  skillDetailHarnessesHeading: "Coding tools",
+  skillDetailHarnessColumn: "Tool",
+  skillDetailStatusColumn: "Status",
+  skillDetailPathColumn: "Path on disk",
+  skillDetailActionsColumn: "Actions",
+  skillDetailPathAbsent: "Not installed in this tool",
+  skillDetailReadOnly: "Read only",
+  skillDetailNoHarnesses: "No coding tools detected.",
+  skillDetailEnableLabel: "Enable {skill} in {harness}",
+  skillDetailAdd: "Add",
+  skillDetailAddLabel: "Add {skill} to {harness}",
+  skillDetailRemove: "Remove",
+  skillDetailRemoveLabel: "Remove {skill} from {harness}",
+  skillDetailUninstall: "Uninstall",
+  skillDetailUninstallLabel: "Uninstall {skill}",
+  skillDetailUninstallDescription:
+    "Review the changes to remove this skill from Agent Hub and the tools where it is installed.",
+  skillDetailReviewUninstall: "Review uninstall",
+  skillDetailPlanning: "Preparing changes…",
+  skillDetailPlanError: "Could not prepare the changes. Try again.",
+  skillDetailDiagnosticsHeading: "Diagnostics",
+  skillDetailSourceHeading: "Source",
+  skillDetailSourceType: "Type",
+  skillDetailSourceRepo: "Repository",
+  skillDetailSourceRef: "Ref",
+  skillDetailSourceSubpath: "Subpath",
+  skillDetailSourceCommit: "Commit",
+  skillDetailSourceTreeSha: "Tree SHA",
+  skillDetailSourceUrl: "URL",
+  skillDetailSourcePath: "Local path",
+  skillDetailSourceMode: "Install mode",
+  skillDetailSourceModeLink: "Symbolic link",
+  skillDetailSourceModeCopy: "Copy",
+  skillDetailSourceUnknownDescription:
+    "Detected directly on disk without a recorded installation source.",
+  skillDetailFrontmatterHeading: "Frontmatter",
+  skillDetailFrontmatterField: "Field",
+  skillDetailFrontmatterValue: "Value",
+  skillDetailFrontmatterEmpty: "No frontmatter defined in SKILL.md.",
+  skillDetailFrontmatterInvalid:
+    "Could not parse YAML frontmatter in SKILL.md.",
+  skillDetailFilesHeading: "Files",
+  skillDetailFilesEmpty: "No files found in this skill directory.",
+  skillDetailMarkdownHeading: "SKILL.md",
+  skillDetailMarkdownEmpty: "No documentation content in SKILL.md.",
+  skillDetailNotFoundTitle: "Skill not found",
+  skillDetailNotFoundDescription:
+    'The skill "{skill}" could not be found in your catalog.',
+  skillDetailNotFoundGenericDescription:
+    "This skill could not be found in your catalog.",
+  skillDetailLoadError: "Could not load skill",
+  skillDetailLoadErrorDescription:
+    "Try loading this skill again or return to the catalog.",
+} as const;
