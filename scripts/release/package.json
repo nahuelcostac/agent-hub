@@ -18,7 +18,13 @@
   "bugs": {
     "url": "https://github.com/nahuelcostac/agent-hub/issues"
   },
-  "keywords": ["agent-hub", "codex", "claude-code", "mcp", "skills"],
+  "keywords": [
+    "agent-hub",
+    "codex",
+    "claude-code",
+    "mcp",
+    "skills"
+  ],
   "files": [
     "CHANGELOG.md",
     "server/dist/cli.js",
