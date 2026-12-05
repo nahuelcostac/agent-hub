@@ -29,13 +29,13 @@ Panel de control local y visual para gestionar **skills** y **servidores MCP** d
 Una vez publicada la versión `0.1.0` en npm (seguimiento en [#44](https://github.com/nahuelcostac/agent-hub/issues/44)), podrás arrancar Agent Hub directamente sin instalar nada globalmente:
 
 ```bash
-npx agent-hub
+npx harness-panel
 ```
 
 Para probarlo sin tocar tu configuración real, arranca en **modo sandbox** apuntando a una carpeta temporal:
 
 ```bash
-npx agent-hub --home /tmp/agent-hub-sandbox
+npx harness-panel --home /tmp/agent-hub-sandbox
 ```
 
 ### Desde el código fuente (ahora mismo)

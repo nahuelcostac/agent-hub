@@ -22,7 +22,7 @@ Agent Hub te permite ver, instalar, configurar y revertir **skills** y **servido
 
 - **A partir de la versión `0.1.0`:**
   ```bash
-  npx agent-hub
+  npx harness-panel
   ```
 - **Desde el código fuente:**
   ```bash
@@ -54,7 +54,7 @@ Si quieres explorar Agent Hub antes de conectarlo a tu configuración real de Cl
 
 ```bash
 mkdir -p /tmp/agent-hub-prueba
-npx agent-hub --home /tmp/agent-hub-prueba
+npx harness-panel --home /tmp/agent-hub-prueba
 ```
 
 *(O desde el código fuente: `pnpm start -- --home /tmp/agent-hub-prueba`. Si además quieres precargar datos de ejemplo en una sandbox dentro del repositorio, puedes usar `pnpm dev`.)*
