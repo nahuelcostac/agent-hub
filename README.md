@@ -1,5 +1,7 @@
 # Agent Hub
 
+[![CI](https://github.com/nahuelcostac/agent-hub/actions/workflows/ci.yml/badge.svg)](https://github.com/nahuelcostac/agent-hub/actions/workflows/ci.yml)
+
 Panel de control local y visual para gestionar **skills** y **servidores MCP** de tus harnesses de IA (Claude Code, Codex y, en el futuro, OpenCode, Gemini CLI…) sin editar ficheros de configuración a mano.
 
 > 🚧 En desarrollo (MVP). Todavía no hay versión utilizable.
