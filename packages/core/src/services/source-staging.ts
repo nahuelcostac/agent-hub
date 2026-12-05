@@ -15,6 +15,7 @@ export interface StagedSkillSource {
   readonly resolved: SkillSource;
   readonly stagingDir: string;
   readonly skills: DiscoveredSkill[];
+  readonly treeShas?: ReadonlyMap<string, string>;
   readonly createdAt: string;
   readonly expiresAt: string;
 }
@@ -123,6 +124,7 @@ export function createSourceStaging({
         resolved: structuredClone(inspection.resolved),
         stagingDir: resolve(inspection.stagingDir),
         skills: structuredClone(inspection.skills),
+        ...(inspection.treeShas && { treeShas: new Map(inspection.treeShas) }),
         createdAt: new Date(timestamp).toISOString(),
         expiresAt: new Date(expiresAtMs).toISOString(),
       };

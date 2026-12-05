@@ -10,7 +10,8 @@ type GithubSource = Extract<SkillSource, { kind: "github" }>;
 const REPO = /^([a-z0-9][a-z0-9-]*)\/([a-z0-9_.-]+)$/i;
 const HTTPS = /^https:\/\/github\.com\//i;
 const SSH = "git@github.com:";
-const STAGING_TTL_MS = 10 * 60_000;
+// Keep the checkout available while a plan is built and reviewed.
+const STAGING_TTL_MS = 30 * 60_000;
 
 function invalidInput(): never {
   throw new AgentHubError(

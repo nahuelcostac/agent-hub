@@ -1,3 +1,5 @@
+import { writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import {
   API_TOKEN_HEADER,
   apiErrorSchema,
@@ -168,9 +170,7 @@ it("inspects, installs, toggles, assigns and uninstalls through the shared plan 
   expect((await list()).some((skill) => skill.name === name)).toBe(false);
 });
 
-it("validates POST bodies and reports unavailable update operations", async ({
-  onTestFinished,
-}) => {
+it("validates POST bodies for skill routes", async ({ onTestFinished }) => {
   const { request } = await setup(onTestFinished);
   for (const route of [
     apiRoutes.inspectSkillSource,
@@ -186,14 +186,59 @@ it("validates POST bodies and reports unavailable update operations", async ({
       "VALIDATION",
     );
   }
-  for (const route of [apiRoutes.listSkillUpdates, apiRoutes.planSkillUpdate]) {
-    const response = await request(route, { body: { names: [name] } });
-    expect(response.status).toBe(501);
-    expect(apiErrorSchema.parse(await response.json()).error).toMatchObject({
-      code: "INTERNAL",
-      message: "Skill updates are not implemented yet.",
-    });
-  }
+});
+
+it("lists updates and applies a local copy update through the shared plan store", async ({
+  onTestFinished,
+}) => {
+  const { request, responseData, sandbox } = await setup(onTestFinished);
+  const list = () => responseData(apiRoutes.listSkillUpdates);
+  const apply = (id: string) =>
+    responseData(apiRoutes.applyPlan, { param: id });
+  const { sourceId } = await responseData(apiRoutes.inspectSkillSource, {
+    body: { source: { kind: "local", path: "~/sources" } },
+  });
+  const install = await responseData(apiRoutes.planSkillInstall, {
+    body: { sourceId, skills: [name], harnesses: ["codex"], mode: "copy" },
+  });
+  await apply(install.id);
+  expect(await list()).toContainEqual(
+    expect.objectContaining({ name, updateAvailable: false, diagnostics: [] }),
+  );
+
+  const updatedMd = skillMd.replace("# Sample skill", "# Updated skill");
+  await writeFile(join(sandbox.home, "sources", name, "SKILL.md"), updatedMd);
+  expect(await list()).toContainEqual(
+    expect.objectContaining({ name, updateAvailable: true, diagnostics: [] }),
+  );
+  const update = await responseData(apiRoutes.planSkillUpdate, {
+    body: { names: [name] },
+  });
+  expect(update.blocking).toBe(false);
+  expect(update.changes.map(({ kind }) => kind)).toEqual([
+    "copy-dir",
+    "modify",
+  ]);
+  expect(await responseData(apiRoutes.getPlan, { param: update.id })).toEqual(
+    update,
+  );
+  const detail = () => responseData(apiRoutes.getSkill, { param: name });
+  expect((await detail()).skillMd).toBe(skillMd);
+  const concurrentUpdate = await responseData(apiRoutes.planSkillUpdate, {
+    body: { names: [name] },
+  });
+  await apply(update.id);
+  const stale = await request(apiRoutes.applyPlan, {
+    param: concurrentUpdate.id,
+  });
+  expect(stale.status).toBe(409);
+  expect(apiErrorSchema.parse(await stale.json()).error.code).toBe(
+    "PLAN_STALE",
+  );
+  expect((await detail()).skillMd).toBe(updatedMd);
+  expect(await list()).toContainEqual(
+    expect.objectContaining({ name, updateAvailable: false, diagnostics: [] }),
+  );
 });
 
 it("requires a valid Host and token on the new routes", async ({

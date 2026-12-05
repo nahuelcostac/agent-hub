@@ -30,10 +30,12 @@ export function createServerServices(
     harnesses = registeredAdapters,
     planStore = createPlanStore(),
     staging = createSourceStaging(),
+    githubFetch,
   }: {
     harnesses?: readonly HarnessAdapter[];
     planStore?: ReturnType<typeof createPlanStore>;
     staging?: ReturnType<typeof createSourceStaging>;
+    githubFetch?: typeof fetch;
   } = {},
 ) {
   const paths = harnesses.map((adapter) => adapter.resolvePaths(environment));
@@ -150,6 +152,7 @@ export function createServerServices(
       resolver: createSkillSourceResolver({ env: environment }),
       planStore,
       staging,
+      githubFetch,
     }),
     mcp: createMcpService({
       env: environment,

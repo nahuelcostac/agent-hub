@@ -1,13 +1,9 @@
-import { AgentHubError, apiRoutes } from "@agent-hub/contracts";
+import { apiRoutes } from "@agent-hub/contracts";
 import type { Hono } from "hono";
 import { readJsonBody } from "../errors.js";
 import type { ServerServices } from "../services.js";
 
 const MAX_SKILL_FILES = 200;
-const updatesUnavailable = new AgentHubError(
-  "INTERNAL",
-  "Skill updates are not implemented yet.",
-).toApiError();
 
 export function mountSkillRoutes(
   app: Hono,
@@ -26,7 +22,9 @@ export function mountSkillRoutes(
   } = apiRoutes;
 
   app.get(listSkills.path, async (c) => c.json(await catalog.skills()));
-  app.get(listSkillUpdates.path, (c) => c.json(updatesUnavailable, 501));
+  app.get(listSkillUpdates.path, async (c) =>
+    c.json(await skills.checkUpdates()),
+  );
   app.get(getSkill.path, async (c) => {
     const skill = await catalog.skill(c.req.param("name"));
     return c.json({ ...skill, files: skill.files.slice(0, MAX_SKILL_FILES) });
@@ -53,7 +51,7 @@ export function mountSkillRoutes(
     return c.json(await plans.toDto(await skills.planUninstall(input)));
   });
   app.post(planSkillUpdate.path, async (c) => {
-    await readJsonBody(c, planSkillUpdate.request);
-    return c.json(updatesUnavailable, 501);
+    const input = await readJsonBody(c, planSkillUpdate.request);
+    return c.json(await plans.toDto(await skills.planUpdate(input)));
   });
 }
