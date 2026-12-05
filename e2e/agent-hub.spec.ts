@@ -210,8 +210,7 @@ test("H4 masks a literal MCP secret in the DOM and writes it to both configs", a
   ).toBe(true);
 });
 
-// #39 adds the backup list, detail, and Restore action.
-test.fixme("H5 restores the previous Codex TOML from Changes & backups", async ({
+test("H5 restores the previous Codex TOML from Changes & backups", async ({
   home,
   page,
 }) => {
