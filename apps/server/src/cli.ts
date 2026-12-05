@@ -13,20 +13,26 @@ import { createServerServices } from "./services.js";
 
 const DEFAULT_PORT = 4519;
 const MAX_PORT = 65535;
+const MIN_TOKEN_LENGTH = 32;
+const MAX_TOKEN_BYTES = 4096;
 const HELP = `Usage: agent-hub [--home <dir>] [--port <n>] [--no-open]
 
-  --home <dir>  Use the directory as a sandbox HOME.
-  --port <n>    Start at this port (default ${DEFAULT_PORT}) or use 0 for an automatic port.
-  --no-open     Do not open the browser.
-  --help        Show this help.`;
+  --home <dir>   Use the directory as a sandbox HOME.
+  --port <n>     Start at this port (default ${DEFAULT_PORT}) or use 0 for an automatic port.
+  --no-open      Do not open the browser.
+  --token-stdin  Read the session token from stdin (for local dev launchers).
+  --help         Show this help.`;
 
 export function parseCliArgs(args: string[]) {
+  // pnpm forwards a leading "--" when invoked as `pnpm start -- --home /tmp/x`.
+  const normalizedArgs = args[0] === "--" ? args.slice(1) : args;
   const { values } = parseArgs({
-    args,
+    args: normalizedArgs,
     options: {
       home: { type: "string" },
       port: { type: "string", default: String(DEFAULT_PORT) },
       "no-open": { type: "boolean", default: false },
+      "token-stdin": { type: "boolean", default: false },
       help: { type: "boolean", default: false },
     },
   });
@@ -41,8 +47,31 @@ export function parseCliArgs(args: string[]) {
     home: values.home,
     port,
     open: !values["no-open"],
+    tokenStdin: values["token-stdin"],
     help: values.help,
   };
+}
+
+export async function readTokenFromStream(
+  stream: AsyncIterable<string | Buffer>,
+): Promise<string> {
+  const chunks: Buffer[] = [];
+  let totalBytes = 0;
+  for await (const chunk of stream) {
+    const buffer = typeof chunk === "string" ? Buffer.from(chunk) : chunk;
+    totalBytes += buffer.length;
+    if (totalBytes > MAX_TOKEN_BYTES) {
+      throw new Error("The session token from stdin is too large.");
+    }
+    chunks.push(buffer);
+  }
+  const token = Buffer.concat(chunks).toString("utf8").trim();
+  if (token.length < MIN_TOKEN_LENGTH || /\s/.test(token)) {
+    throw new Error(
+      `The session token from stdin must be at least ${MIN_TOKEN_LENGTH} non-whitespace characters.`,
+    );
+  }
+  return token;
 }
 
 export async function listenOnLoopback(
@@ -101,12 +130,35 @@ async function main(args: string[]): Promise<void> {
   }
 
   const environment = createEnvironment({ home: options.home });
-  const token = randomBytes(32).toString("hex");
-  const { address } = await listenOnLoopback(
+  let token: string;
+  if (options.tokenStdin) {
+    try {
+      token = await readTokenFromStream(process.stdin);
+    } catch (error) {
+      console.error((error as Error).message);
+      process.exitCode = 1;
+      return;
+    }
+  } else {
+    token = randomBytes(32).toString("hex");
+  }
+  const { server, address } = await listenOnLoopback(
     createServerServices(environment),
     token,
     options.port,
   );
+  let closing = false;
+  const shutdown = () => {
+    if (closing) return;
+    closing = true;
+    server.close();
+    if ("closeAllConnections" in server) {
+      server.closeAllConnections();
+    }
+  };
+  process.once("SIGINT", shutdown);
+  process.once("SIGTERM", shutdown);
+
   const url = `http://${LOOPBACK}:${address.port}`;
   console.log(url);
 
