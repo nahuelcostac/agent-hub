@@ -71,7 +71,7 @@ test("navigates between all four sections and marks the current page", async () 
     ["Skills", null],
     ["MCP servers", null],
     ["Changes & backups", "No changes or backups to show"],
-    ["Dashboard", "No coding tools to show"],
+    ["Dashboard", null],
   ] as const) {
     const link = nav.getByRole("link", { name: page });
     await user.click(link);
@@ -79,6 +79,11 @@ test("navigates between all four sections and marks the current page", async () 
     if (emptyTitle) {
       expect(
         main.getByRole("heading", { level: 2, name: emptyTitle }),
+      ).toBeDefined();
+    }
+    if (page === "Dashboard") {
+      expect(
+        await main.findByRole("region", { name: "Claude Code" }),
       ).toBeDefined();
     }
     expect(nav.getByRole("link", { current: "page" })).toBe(link);
