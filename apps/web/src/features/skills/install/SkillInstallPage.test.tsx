@@ -741,8 +741,14 @@ test("supports stepper keyboard navigation, Back/Next, and cancelling ChangeRevi
   await user.click(screen.getByRole("button", { name: "Review changes" }));
   const dialog = await screen.findByRole("dialog", { name: "Review changes" });
   await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
-  await screen.findByRole("heading", { level: 2, name: "Choose coding tools" });
+  const harnessesHeading = await screen.findByRole("heading", {
+    level: 2,
+    name: "Choose coding tools",
+  });
   expect(getCurrentStepButton().textContent).toContain("Harnesses");
+  // The wizard moves focus to the step heading on the next animation frame;
+  // wait for it so it cannot steal focus from the stepper below.
+  await waitFor(() => expect(document.activeElement).toBe(harnessesHeading));
 
   // Keyboard navigation in stepper: ArrowLeft from Harnesses focuses Inspect, Enter navigates there
   const currentStep = getCurrentStepButton();
