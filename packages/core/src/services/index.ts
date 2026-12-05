@@ -22,3 +22,4 @@ export {
   type SourceStagingOptions,
   type StagedSkillSource,
 } from "./source-staging.js";
+export { createSkillUpdates } from "./updates.js";

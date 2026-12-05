@@ -20,9 +20,11 @@ import {
   type PlanSkillInstallRequest,
   type PlanSkillToggleRequest,
   type PlanSkillUninstallRequest,
+  type PlanSkillUpdateRequest,
   SKILL_NAME_RE,
   type SkillSource,
   type SkillSourceInspectInput,
+  type SkillUpdatesResponse,
 } from "@agent-hub/contracts";
 import {
   type AdapterContext,
@@ -44,6 +46,7 @@ import {
 import { SKILL_DIAGNOSTIC_CODES } from "../skills/index.js";
 import type { SkillSourceResolver } from "../sources/index.js";
 import { createSourceStaging, type SourceStaging } from "./source-staging.js";
+import { createSkillUpdates } from "./updates.js";
 
 const RESERVED_SKILL_NAMES = new Set(["synced", "anthropic-skills"]);
 
@@ -59,6 +62,7 @@ export interface SkillServiceOptions {
   planStore: PlanStore;
   staging?: SourceStaging;
   now?: () => number;
+  githubFetch?: typeof fetch;
 }
 
 export interface SkillService {
@@ -69,6 +73,8 @@ export interface SkillService {
   planAssign(req: PlanSkillAssignRequest): Promise<ChangePlan>;
   planToggle(req: PlanSkillToggleRequest): Promise<ChangePlan>;
   planUninstall(req: PlanSkillUninstallRequest): Promise<ChangePlan>;
+  checkUpdates(): Promise<SkillUpdatesResponse>;
+  planUpdate(req: PlanSkillUpdateRequest): Promise<ChangePlan>;
 }
 
 function listAdapters(
@@ -197,6 +203,7 @@ function buildManagedSource(
   resolved: SkillSource,
   effectiveMode: "link" | "copy",
   relPath: string,
+  treeSha?: string,
 ): SkillSource {
   if (resolved.kind === "local") {
     return {
@@ -214,6 +221,7 @@ function buildManagedSource(
     return {
       ...resolved,
       ...(subpath ? { subpath } : {}),
+      ...(treeSha ? { treeSha } : {}),
     };
   }
   return structuredClone(resolved);
@@ -284,8 +292,20 @@ export function createSkillService({
   planStore,
   staging = createSourceStaging(),
   now = Date.now,
+  githubFetch,
 }: SkillServiceOptions): SkillService {
   return {
+    ...createSkillUpdates({
+      env,
+      registry,
+      resolver,
+      planStore,
+      staging,
+      now,
+      githubFetch,
+      createFs: () => createPlanFs(env, [], listAdapters(adapters), true),
+    }),
+
     async inspectSource(input) {
       const inspection = await resolver.inspect(input);
       const staged = staging.put(inspection);
@@ -508,6 +528,7 @@ export function createSkillService({
             staged.resolved,
             effectiveMode,
             discovered.relPath,
+            staged.treeShas?.get(discovered.relPath),
           ),
           storePath: targetDir,
           contentHash,
