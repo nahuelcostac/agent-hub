@@ -14,6 +14,7 @@ import {
 export const healthFixture: HealthResponse = {
   ok: true,
   version: "0.1.0",
+  sandbox: true,
 };
 
 export const fixtures = {

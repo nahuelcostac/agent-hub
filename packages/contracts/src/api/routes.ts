@@ -36,6 +36,7 @@ export interface ApiRouteDefinition<
 export const healthResponseSchema = z.object({
   ok: z.literal(true),
   version: z.string().min(1),
+  sandbox: z.boolean(),
 });
 
 export type HealthResponse = z.infer<typeof healthResponseSchema>;

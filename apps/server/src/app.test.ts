@@ -5,6 +5,7 @@ import {
   apiErrorSchema,
   apiRoutes,
 } from "@agent-hub/contracts";
+import { createEnvironment } from "@agent-hub/core";
 import { createSandbox } from "@agent-hub/testkit";
 import { describe, expect, it } from "vitest";
 import { createApp } from "./app.js";
@@ -61,10 +62,27 @@ describe("localhost security", () => {
         {
           ok: true,
           version: expect.any(String),
+          sandbox: false,
         },
       );
     },
   );
+
+  it("reports sandbox off for an environment without a HOME override", async () => {
+    const sandbox = await createSandbox();
+    try {
+      const environment = createEnvironment({ env: sandbox.envVars });
+      const app = createApp({ token, port, services: { environment } });
+      const response = await app.request(health, { headers });
+
+      expect(response.status).toBe(200);
+      expect(
+        apiRoutes.getHealth.response.parse(await response.json()).sandbox,
+      ).toBe(false);
+    } finally {
+      await sandbox.cleanup();
+    }
+  });
 
   it.each(["POST", "PUT", "PATCH", "DELETE"])(
     "checks Origin on %s",
