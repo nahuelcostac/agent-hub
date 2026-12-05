@@ -17,12 +17,14 @@
     "start": "node apps/server/dist/cli.js",
     "dev": "node scripts/dev.mjs",
     "sandbox:create": "tsc -b packages/testkit && node packages/testkit/dist/cli.js",
-    "smoke": "node scripts/smoke/run.mjs"
+    "smoke": "node scripts/smoke/run.mjs",
+    "release:pack": "pnpm build && node scripts/release/pack.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
     "@playwright/test": "1.65.1",
     "@types/node": "22.20.7",
+    "esbuild": "0.28.2",
     "typescript": "6.0.3",
     "vite": "8.4.0",
     "vitest": "5.1.2"
