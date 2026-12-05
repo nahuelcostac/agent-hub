@@ -64,6 +64,7 @@ try {
     filter: (source) => !source.endsWith(".map"),
   });
   await copyFile(join(root, "LICENSE"), join(staging, "LICENSE"));
+  await copyFile(join(root, "README.md"), join(staging, "README.md"));
   await copyFile(join(root, "CHANGELOG.md"), join(staging, "CHANGELOG.md"));
   await writeFile(
     join(staging, "package.json"),

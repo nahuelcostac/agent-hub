@@ -27,6 +27,7 @@
   ],
   "files": [
     "CHANGELOG.md",
+    "README.md",
     "server/dist/cli.js",
     "web/dist/web/index.html",
     "web/dist/web/assets/"
