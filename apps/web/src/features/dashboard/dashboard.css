@@ -51,7 +51,13 @@
   padding-block: calc(3 * var(--space));
 }
 
+.dashboard-counts > div {
+  display: flex;
+  flex-direction: column;
+}
+
 .dashboard-counts dd {
+  margin-top: auto;
   font-size: 1.25rem;
   font-weight: 640;
   font-variant-numeric: tabular-nums;
