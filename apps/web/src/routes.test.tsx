@@ -82,7 +82,7 @@ test("navigates between all four sections and marks the current page", async () 
   for (const [page, emptyTitle] of [
     ["Skills", null],
     ["MCP servers", null],
-    ["Changes & backups", "No changes or backups to show"],
+    ["Changes & backups", null],
     ["Dashboard", null],
   ] as const) {
     const link = nav.getByRole("link", { name: page });
