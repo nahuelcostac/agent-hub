@@ -3,12 +3,21 @@
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { apiRoutes, fixtures } from "@agent-hub/contracts";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
+import { HttpResponse, http } from "msw";
 import { MemoryRouter } from "react-router";
 import { afterAll, afterEach, beforeAll, expect, test, vi } from "vitest";
+import { queryKeys } from "./api/hooks/index.js";
 import {
   type SandboxStatus,
   SandboxStatusContext,
@@ -18,7 +27,10 @@ import { server } from "./mocks/server.js";
 import { AppRoutes } from "./routes.js";
 
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  server.resetHandlers();
+});
 afterAll(() => server.close());
 
 function renderShell(
@@ -48,7 +60,7 @@ function renderShell(
       routes
     ),
   );
-  return onRefresh;
+  return { onRefresh, queryClient };
 }
 
 test("navigates between all four sections and marks the current page", async () => {
@@ -103,16 +115,51 @@ test("renders not-found route with link back to dashboard", async () => {
   await main.findByRole("heading", { level: 1, name: "Dashboard" });
 });
 
-test("defaults sandbox indicator to Unknown until status is provided", async () => {
-  const onRefresh = renderShell("/skills");
-  await screen.findByRole("heading", { level: 1, name: "Skills" });
+test("shows Unknown while loading and On when mock health reports sandbox mode", async () => {
+  const { onRefresh } = renderShell("/skills");
   const header = within(screen.getByRole("banner"));
   const indicator = header.getByText("Sandbox mode");
 
   expect(indicator.textContent).toContain("Unknown");
   expect(indicator.getAttribute("data-status")).toBe("unknown");
+  await header.findByText("On");
+  expect(indicator.getAttribute("data-status")).toBe("on");
   await userEvent.click(header.getByRole("button", { name: "Refresh" }));
   expect(onRefresh).toHaveBeenCalledOnce();
+});
+
+test("shows Off when health reports sandbox mode is disabled", async () => {
+  server.use(
+    http.get(apiRoutes.getHealth.path, () =>
+      HttpResponse.json({ ...fixtures.health, sandbox: false }),
+    ),
+  );
+  renderShell("/skills");
+  const header = within(screen.getByRole("banner"));
+
+  await header.findByText("Off");
+  expect(header.getByText("Sandbox mode").getAttribute("data-status")).toBe(
+    "off",
+  );
+});
+
+test("shows Unknown after a health request fails", async () => {
+  server.use(
+    http.get(
+      apiRoutes.getHealth.path,
+      () => new HttpResponse(null, { status: 500 }),
+    ),
+  );
+  const { queryClient } = renderShell("/skills");
+  const header = within(screen.getByRole("banner"));
+
+  await waitFor(() => {
+    expect(queryClient.getQueryState(queryKeys.health)?.status).toBe("error");
+  });
+  expect(header.getByText("Unknown")).toBeDefined();
+  expect(header.getByText("Sandbox mode").getAttribute("data-status")).toBe(
+    "unknown",
+  );
 });
 
 test("exposes sandbox status from prop or context (on, off, override)", async () => {

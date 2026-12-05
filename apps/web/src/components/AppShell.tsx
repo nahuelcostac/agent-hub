@@ -1,5 +1,6 @@
 import { createContext, Suspense, useContext, useEffect, useRef } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
+import { useHealth } from "../api/hooks/index.js";
 import type { MessageKey } from "../i18n/en.js";
 import { t } from "../i18n/index.js";
 import { Icon } from "./Icon.js";
@@ -37,7 +38,14 @@ export function AppShell({
   onRefresh = refreshPage,
 }: AppShellProps) {
   const contextSandboxMode = useContext(SandboxStatusContext);
-  const resolvedSandboxMode = sandboxMode ?? contextSandboxMode;
+  const override =
+    sandboxMode ??
+    (contextSandboxMode === "unknown" ? undefined : contextSandboxMode);
+  const health = useHealth(override === undefined);
+  let resolvedSandboxMode = override ?? contextSandboxMode;
+  if (override === undefined && health.isSuccess) {
+    resolvedSandboxMode = health.data.sandbox ? "on" : "off";
+  }
   const { pathname } = useLocation();
   const previousPath = useRef(pathname);
   const main = useRef<HTMLElement>(null);

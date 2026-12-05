@@ -197,6 +197,11 @@ button:not(:disabled) {
   color: var(--warning);
 }
 
+.sandbox-indicator[data-status="off"] span {
+  background: var(--danger-surface);
+  color: var(--danger);
+}
+
 .app-content {
   width: min(100%, 78rem);
   margin-inline: auto;
