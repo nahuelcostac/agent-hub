@@ -14,6 +14,7 @@ export const queryKeys = {
   mcpServers: ["mcp"],
   backups: ["backups"],
   plan: (id: string) => ["plans", id] as const,
+  health: ["health"],
 } as const;
 
 function useApiQuery<Route extends ApiRouteName>(
@@ -73,5 +74,13 @@ export function usePlan(id: string) {
     queryKey: queryKeys.plan(id),
     enabled: id.length > 0,
     queryFn: ({ signal }) => apiRequest((api) => api.getPlan(id, { signal })),
+  });
+}
+
+export function useHealth(enabled = true) {
+  return useApiQuery<"getHealth">({
+    queryKey: queryKeys.health,
+    enabled,
+    queryFn: ({ signal }) => apiRequest((api) => api.getHealth({ signal })),
   });
 }

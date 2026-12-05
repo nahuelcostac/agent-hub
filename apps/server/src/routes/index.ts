@@ -14,15 +14,19 @@ const { version } = createRequire(import.meta.url)("../../package.json") as {
   version: string;
 };
 
-export function mountRoutes(app: Hono, _services?: ServerServices): void {
+export function mountRoutes(app: Hono, services?: ServerServices): void {
   app.get(apiRoutes.getHealth.path, (c) =>
-    c.json({ ok: true, version } satisfies HealthResponse),
+    c.json({
+      ok: true,
+      version,
+      sandbox: services?.environment.sandbox ?? false,
+    } satisfies HealthResponse),
   );
-  if (_services) {
-    mountPlanRoutes(app, _services);
-    mountBackupRoutes(app, _services);
-    mountHarnessRoutes(app, _services);
-    mountSkillRoutes(app, _services);
-    mountMcpRoutes(app, _services);
+  if (services) {
+    mountPlanRoutes(app, services);
+    mountBackupRoutes(app, services);
+    mountHarnessRoutes(app, services);
+    mountSkillRoutes(app, services);
+    mountMcpRoutes(app, services);
   }
 }
