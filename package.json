@@ -12,6 +12,7 @@
     "lint": "biome check . && node scripts/check-env-access.mjs",
     "typecheck": "tsc -b",
     "test": "vitest run",
+    "e2e": "playwright test",
     "build": "tsc -b && pnpm -F @agent-hub/web build",
     "start": "node apps/server/dist/cli.js",
     "dev": "node scripts/dev.mjs",
@@ -20,6 +21,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
+    "@playwright/test": "1.65.1",
     "@types/node": "22.20.7",
     "typescript": "6.0.3",
     "vite": "8.4.0",
