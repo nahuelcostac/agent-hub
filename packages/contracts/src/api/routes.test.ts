@@ -142,14 +142,24 @@ describe("McpServerInput & SecretValueInput schemas", () => {
 
 describe("API request and response schemas", () => {
   it("validates health response", () => {
+    const health = { ok: true, version: "0.1.0" };
+    for (const sandbox of [true, false]) {
+      expect(healthResponseSchema.parse({ ...health, sandbox })).toEqual({
+        ...health,
+        sandbox,
+      });
+    }
+    expect(healthResponseSchema.safeParse(health).success).toBe(false);
     expect(
-      healthResponseSchema.safeParse({ ok: true, version: "0.1.0" }).success,
-    ).toBe(true);
-    expect(
-      healthResponseSchema.safeParse({ ok: false, version: "0.1.0" }).success,
+      healthResponseSchema.safeParse({ ...health, sandbox: "false" }).success,
     ).toBe(false);
     expect(
-      healthResponseSchema.safeParse({ ok: true, version: "" }).success,
+      healthResponseSchema.safeParse({ ...health, ok: false, sandbox: true })
+        .success,
+    ).toBe(false);
+    expect(
+      healthResponseSchema.safeParse({ ...health, version: "", sandbox: true })
+        .success,
     ).toBe(false);
   });
 

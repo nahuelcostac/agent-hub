@@ -84,9 +84,10 @@ describe("readTokenFromStream", () => {
 
 it("binds to 127.0.0.1 and retries with the next free port", async () => {
   const sandbox = await createSandbox();
+  const { home } = parseCliArgs(["--home", sandbox.home]);
   const services = createServerServices(
     createEnvironment({
-      home: sandbox.home,
+      home,
       env: sandbox.envVars,
     }),
   );
@@ -111,7 +112,7 @@ it("binds to 127.0.0.1 and retries with the next free port", async () => {
         );
         expect(response.status).toBe(200);
         expect(
-          apiRoutes.getHealth.response.parse(await response.json()).ok,
+          apiRoutes.getHealth.response.parse(await response.json()).sandbox,
         ).toBe(true);
       } finally {
         await once(second.server.close(), "close");

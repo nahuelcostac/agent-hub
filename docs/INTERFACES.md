@@ -209,7 +209,7 @@ Base `/api`. Todas las peticiones llevan `X-Agent-Hub-Token`. Respuestas JSON; e
 
 | Método y ruta | Cuerpo | Respuesta |
 |---|---|---|
-| `GET /health` | — | `{ ok: true, version }` |
+| `GET /health` | — | `{ ok: true, version, sandbox: boolean }` |
 | `GET /harnesses` | — | `HarnessInfo[]` |
 | `POST /harnesses/refresh` | — | `HarnessInfo[]` |
 | `GET /skills` | — | `CatalogSkill[]` |
