@@ -15,7 +15,7 @@ const DEFAULT_PORT = 4519;
 const MAX_PORT = 65535;
 const MIN_TOKEN_LENGTH = 32;
 const MAX_TOKEN_BYTES = 4096;
-const HELP = `Usage: agent-hub [--home <dir>] [--port <n>] [--no-open]
+const HELP = `Usage: harness-panel [--home <dir>] [--port <n>] [--no-open]
 
   --home <dir>   Use the directory as a sandbox HOME.
   --port <n>     Start at this port (default ${DEFAULT_PORT}) or use 0 for an automatic port.
